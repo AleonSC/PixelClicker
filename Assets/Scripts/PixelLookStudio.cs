@@ -41,6 +41,7 @@ public class PixelLookStudio : MonoBehaviour
                 "oreTexture", "oreColor", "chestTexture", "meteorTexture", "sunTexture" },
         new[] { "Glow", "emission", "glowScale" },
         new[] { "Edges", "outline", "outlineUsesTierColor", "outlineColor", "outlineBevel", "outlineShadeOfTier", "outlineShade", "outlineThickness", "outlineStrength" },
+        new[] { "Blender model", "blockModel", "modelGlow", "modelGlowBroken", "modelHuskDamage" },
         new[] { "Shape and motion", "jagged", "blob", "vacuumContainer", "wobble", "wobbleAmount", "wobbleSpeed" },
         new[] { "Face marks", "faceCircles", "faceCircleColor", "faceCircleRadius", "faceRing", "faceRingColor",
                 "colorBlindSides", "colorBlindRotation", "colorBlindColor", "colorBlindRadius" },
@@ -56,7 +57,7 @@ public class PixelLookStudio : MonoBehaviour
     // Slider ends for numbers that only have a [Min] (or nothing): the number box still takes anything bigger.
     private static readonly Dictionary<string, float> SoftMax = new Dictionary<string, float>
     {
-        { "emission", 3f }, { "glowScale", 3f }, { "glowIntensity", 8f }, { "wobbleSpeed", 12f }, { "gravityMultiplier", 2f }, { "floatLift", 1f },
+        { "emission", 3f }, { "glowScale", 3f }, { "modelGlow", 5f }, { "modelGlowBroken", 5f }, { "glowIntensity", 8f }, { "wobbleSpeed", 12f }, { "gravityMultiplier", 2f }, { "floatLift", 1f },
         { "floatDriftSpeed", 8f }, { "floatAfterBounces", 10f }, { "lightningJitter", 0.4f }, { "wellRadius", 10f }, { "wellFlyReach", 10f },
         { "wellLifetime", 600f }, { "wellPullSpeed", 6f }, { "wellGrip", 20f }, { "wellMaxPixels", 60f }, { "colorBlindRotation", 360f },
     };

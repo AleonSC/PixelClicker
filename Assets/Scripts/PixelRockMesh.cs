@@ -7,6 +7,7 @@
 //   checked offline for 300 seeds, 2026-10-19). PixelClicker.MeshFor(look) / BaseMesh() pick the mesh: the live cube swaps
 //   its MeshFilter mesh in ApplyTierLook, old pixel copies, display pixels and their extras / glow shells use MeshFor of their own
 //   tier (never srcFilter.sharedMesh, which may be another type's jagged mesh). The hit box is still a cube.
+//   (The Meteor and the Great Oak only use it when their Blender models are missing: PixelBlockModels.cs.)
 // ---------------------------------------------------
 using System.Collections.Generic;
 using UnityEngine;

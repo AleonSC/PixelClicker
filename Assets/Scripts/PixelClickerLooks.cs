@@ -3,7 +3,8 @@
 //   Part of partial class PixelClicker: how the block on the cube LOOKS - its mesh per Pixel Look (BaseMesh, MeshFor), colour / texture /
 //   surface (RenderColor, ApplyLookTexture, ApplyLookSurface, ApplyPixelColor, ApplyTierLook), damage cracks (SetLiveDamage), the glow
 //   shell / halo / point light for glowing tiers (UpdateGlowShell, AnimateGlowShell, UpdateGlowLight), materials (MaterialForTier,
-//   GetGlowMaterial, BuildTransparentMaterial, CreateVisualMaterial). Which look a type has lives in PixelLooks.cs; the saved list's
+//   GetGlowMaterial, BuildTransparentMaterial, CreateVisualMaterial). A look with a Blender model (PixelLook.blockModel) takes its mesh, material and
+//   hit animation from PixelBlockModels.cs instead. Which look a type has lives in PixelLooks.cs; the saved list's
 //   fix-ups in PixelClickerLookFixups.cs. Split out of PixelClicker.cs (no behaviour change).
 // ---------------------------------------------------
 using Unity.Profiling;
@@ -71,12 +72,16 @@ public partial class PixelClicker
         return baseCubeMesh;
     }
 
-    /// <summary>The mesh a look draws: the chipped rock cube for jagged looks, else the plain cube.</summary>
-    private Mesh MeshFor(PixelLook look)
+    private PixelBlockModelLive liveModel;   // moves the cube's Blender model as it is hit (added the first time one is hit)
+    private float liveModelDamage;           // how broken that model is now (0..1), for its glow
+
+    /// <summary>The mesh a look draws: its Blender model (at this damage, 0..1), the chipped rock cube for jagged looks, else the plain cube.</summary>
+    private Mesh MeshFor(PixelLook look, float damage = 0f)
     {
         Mesh basic = BaseMesh();
         if (look != null && basic != null)
         {
+            if (PixelBlockModels.Has(look)) return PixelBlockModels.MeshAt(look.blockModel, damage, basic);
             if (look.vacuumContainer) return PixelVacuumMesh.Get(basic);
             if (look.blob) return PixelGelFx.BlobMesh(basic);
             if (look.jagged) return PixelRockMesh.Get(basic, (int)look.type);
@@ -117,6 +122,7 @@ public partial class PixelClicker
     /// <summary>The colour the 3D pixel is drawn in: the look's colour (alpha scaled) or the tier's own.</summary>
     private static Color RenderColor(PixelTier tier, PixelLook look)
     {
+        if (PixelBlockModels.Has(look)) return Color.white;   // (a Blender model has its colours in its own picture)
         Color c = look != null && look.useColor ? look.color : tier.color;
         if (look != null) c.a *= look.alpha;
         return c;
@@ -125,7 +131,7 @@ public partial class PixelClicker
     /// <summary>Puts a look's streak / crack texture on a property block (level = how damaged, 0..max).</summary>
     private static void ApplyLookTexture(MaterialPropertyBlock block, PixelLook look, int level, int max)
     {
-        if (look == null || !look.HasSurfaceTexture) return;
+        if (look == null || !look.HasSurfaceTexture || PixelBlockModels.Has(look)) return;
         bool onlyBasic = look.blockSurface == PixelLook.BlockSurface.None && !look.streakTexture && !look.damageCracks && !look.chromeTexture && !look.oreTexture && !look.chestTexture && !look.meteorTexture && !look.sunTexture;
         Texture2D tex = look.blockSurface == PixelLook.BlockSurface.Seed ? PixelBlockTextures.SeedShell(look.damageCracks ? level : 0, max)
                       : look.blockSurface == PixelLook.BlockSurface.Pest ? PixelBlockTextures.PestHide(look.damageCracks ? level : 0, max)
@@ -142,9 +148,24 @@ public partial class PixelClicker
         block.SetTexture("_MainTex", tex);
     }
 
-    /// <summary>A hit on a tough pixel: cracks spread over the live cube (level 0 = undamaged, max = about to break).</summary>
+    /// <summary>How strongly a look lights itself: its own emission, or a Blender model's glow at this damage (0..1).</summary>
+    private static float LookEmission(PixelLook look, float damage)
+    {
+        if (look == null) return 0f;
+        return PixelBlockModels.Has(look) ? Mathf.Lerp(look.modelGlow, look.modelGlowBroken, damage) : look.emission;
+    }
+
+    /// <summary>A hit on a tough pixel: cracks spread over the live cube, or its Blender model's parts move (level 0 = undamaged, max = about to break).</summary>
     private void SetLiveDamage(PixelTier tier, int level)
     {
+        if (pixelRenderer != null && PixelBlockModels.Has(activeLook))
+        {
+            liveModelDamage = Mathf.Clamp01(level / (float)Mathf.Max(1, NeededClicks(tier)));
+            if (liveModel == null) liveModel = pixelRenderer.gameObject.AddComponent<PixelBlockModelLive>();
+            liveModel.Hit(activeLook.blockModel, BaseMesh(), liveModelDamage);
+            ApplyPixelColor(currentColor, false);   // (the glow grows with the damage)
+            return;
+        }
         if (pixelRenderer == null || activeLook == null || !activeLook.damageCracks) return;
         pixelRenderer.GetPropertyBlock(propertyBlock);
         ApplyLookTexture(propertyBlock, activeLook, level, NeededClicks(tier));
@@ -154,7 +175,7 @@ public partial class PixelClicker
     /// <summary>Metallic / glossiness from a look onto a property block.</summary>
     private static void ApplyLookSurface(MaterialPropertyBlock block, PixelLook look)
     {
-        if (look == null) return;
+        if (look == null || PixelBlockModels.Has(look)) return;   // (a Blender model has its own metal / smoothness picture)
         if (look.metallic >= 0f) block.SetFloat("_Metallic", look.metallic);
         if (look.smoothness >= 0f)
         {
@@ -281,10 +302,10 @@ public partial class PixelClicker
             Color emission = new Color(color.r, color.g, color.b, 1f) * (activeGlow * breath * scale);
             propertyBlock.SetColor("_EmissionColor", emission);
         }
-        else if (activeLook != null && activeLook.emission > 0f)
+        else if (LookEmission(activeLook, liveModelDamage) > 0f)
         {
-            // Plain self-lighting from the look (so e.g. white pixels stand out).
-            propertyBlock.SetColor("_EmissionColor", new Color(color.r, color.g, color.b, 1f) * activeLook.emission);
+            // Plain self-lighting from the look (so e.g. white pixels stand out), or a Blender model's glowing parts.
+            propertyBlock.SetColor("_EmissionColor", new Color(color.r, color.g, color.b, 1f) * LookEmission(activeLook, liveModelDamage));
         }
         else
         {
@@ -298,6 +319,7 @@ public partial class PixelClicker
     {
         Material wanted = defaultMaterial;
         if (tier.materialOverride != null) wanted = tier.materialOverride;
+        else if (PixelBlockModels.Has(LookOf(tier))) return PixelBlockModels.MaterialFor(LookOf(tier).blockModel, defaultMaterial);
         else if ((tier.translucent || (LookOf(tier) != null && LookOf(tier).forceTranslucent)) && defaultMaterial != null)
         {
             if (transparentMaterial == null) transparentMaterial = BuildTransparentMaterial(defaultMaterial);
@@ -323,6 +345,8 @@ public partial class PixelClicker
         activeGlow = tier.glow ? tier.glowIntensity : 0f;
         activeGlowType = tier.type;
         activeLook = LookOf(tier);
+        liveModelDamage = 0f;
+        if (liveModel != null) liveModel.Rest();
         if (pixelRenderer != null)
         {
             MeshFilter liveMf = pixelRenderer.GetComponent<MeshFilter>();

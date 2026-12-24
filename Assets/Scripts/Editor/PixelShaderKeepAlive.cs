@@ -10,6 +10,7 @@
 //   CreateDisplayPixel; disableGlowShell, glowShellExtra on PixelClicker - stored as "off" / "extra" so a scene serialized before the
 //   fields existed still gets the shell) and over the meteor rock (lava-crack overlay texture rockLavaOverlay). Face marks (Vacuum
 //   circles, colour-blind shapes) use PixelLooks.OverlayMaterial (render queue after the pixel).
+//   The Blender block models (PixelBlockModels.cs) get their own copies too (normal + metal map, with and without glow: MakeModelCopy).
 // ---------------------------------------------------
 using UnityEditor;
 using UnityEngine;
@@ -127,8 +128,27 @@ public static class PixelShaderKeepAlive
             string safe = original.name.Replace(" ", "").Replace("/", "_");
             any |= MakeCopy("Project_" + safe + "_Emission", original, true, false, force);
             any |= MakeCopy("Project_" + safe + "_TransparentEmission", original, true, true, force);
+            any |= MakeModelCopy("Project_" + safe + "_BlockModel", original, "GreatOak", force);      // (normal map + metal map)
+            any |= MakeModelCopy("Project_" + safe + "_BlockModelGlow", original, "Meteor", force);    // (... + glow)
         }
         return any;
+    }
+
+    /// <summary>A copy of a project material dressed as one of the Blender block models (PixelBlockModels), so builds keep that mix of maps.</summary>
+    private static bool MakeModelCopy(string name, Material original, string model, bool force)
+    {
+        string path = Folder + "/" + name + ".mat", pictures = "Assets/Resources/BlockModels/" + model;
+        bool exists = AssetDatabase.LoadAssetAtPath<Material>(path) != null;
+        Texture2D color = AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Color.jpg");
+        if ((exists && !force) || color == null) return false;
+
+        if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/Resources", "PixelShaderKeep");
+        if (exists) AssetDatabase.DeleteAsset(path);
+        Material m = new Material(original) { name = name };
+        PixelBlockModels.Apply(m, color, AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Normal.jpg"),
+                               AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Mask.png"), AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Glow.jpg"));
+        AssetDatabase.CreateAsset(m, path);
+        return true;
     }
 
     private static bool MakeCopy(string name, Material original, bool emission, bool transparent, bool force)

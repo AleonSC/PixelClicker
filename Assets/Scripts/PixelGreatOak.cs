@@ -5,6 +5,7 @@
 //   While you hit it, BIRD NESTS fall out of the tree (this component, added by PixelClicker.Awake, listens to PixelClicker.PixelHit): each hit has a nestChance (0 = 40%) to drop one,
 //   a nest (a woven ring with eggs) lands on the ground near the cube and stays for nestSeconds (0 = 9, it blinks away in the last 2 s). Click it (the pointer, or the crosshair in
 //   first person - with any item selected) before it vanishes for nestXp (0 = 30) Woodcutting XP, a chirp and a puff of feathers. At most maxNests (0 = 10) lie about at once; each nest follows a short scripted arc out of a random SIDE of the cube (no physics and no collider at all, so it cannot bounce away), lands close to the cube (up to scatterCubes, 0 = 3.2 cube widths), makes one small hop and stays.
+//   Look: a Blender model (PixelBlockModels.cs) of a mossy trunk with a nest in its hollow, which splits into five wedges as you chop.
 // ---------------------------------------------------
 using System.Collections.Generic;
 using UnityEngine;

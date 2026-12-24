@@ -11,7 +11,8 @@
 //   fountain out for show with amount 0 (TreasureFountain); stats treasure.opened, treasure.most_clicks; disableTreasureFx. Each non-
 //   final hit: TreasureFx.Hit (splinters + sparks, chest_hit). Look: PixelLook.chestTexture + damageCracks
 //   (PixelLooks.ChestTexture(step 0-8): 64 px planks, gold straps / frame / lock plate / rivets, a lid seam that leaks more light per
-//   step; looksVersion 26).
+//   step; looksVersion 26). Since looksVersion 66 the chest is a Blender model whose lid swings open on its gold hit by hit (PixelBlockModels.cs);
+//   the drawn texture is its fallback.
 // ---------------------------------------------------
 using UnityEngine;
 

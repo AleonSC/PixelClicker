@@ -37,6 +37,7 @@ public partial class PixelClicker
         RunLookFixupsTo55();
         RunLookFixupsTo60();
         RunLookFixupsTo65();
+        RunLookFixupsTo70();
     }
 
     /// <summary>Look fix-up steps 3, 4, 5, 6, 7, 8 (in this order; part of RunLookFixups).</summary>
@@ -876,6 +877,29 @@ public partial class PixelClicker
             PixelLook leaf65 = PixelLooks.Find(looks ?? new PixelLook[0], PixelType.Leaf);
             if (leaf65 != null) leaf65.flutter = true;
             looksVersion = 65;
+        }
+    }
+
+    /// <summary>Look fix-up step 66 (part of RunLookFixups; the next ones up to 70 go here).</summary>
+    private void RunLookFixupsTo70()
+    {
+        if (looksVersion < 66)
+        {
+            // Treasure, Meteor and the Great Oak are drawn with models made in Blender (PixelBlockModels.cs); the rest of their saved looks stays as it is.
+            System.Collections.Generic.List<PixelLook> list66 = new System.Collections.Generic.List<PixelLook>(looks ?? new PixelLook[0]);
+            PixelLook[] defaults66 = PixelLooks.CreateDefaults();
+            foreach (PixelType t in new[] { PixelType.Treasure, PixelType.Meteor, PixelType.GreatOak })
+            {
+                PixelLook def = PixelLooks.Find(defaults66, t), saved = PixelLooks.Find(list66.ToArray(), t);
+                if (def == null) continue;
+                if (saved == null) { list66.Add(def); continue; }
+                saved.blockModel = def.blockModel;
+                saved.modelGlow = def.modelGlow;
+                saved.modelGlowBroken = def.modelGlowBroken;
+                saved.modelHuskDamage = def.modelHuskDamage;
+            }
+            looks = list66.ToArray();
+            looksVersion = 66;
         }
     }
 }

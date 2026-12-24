@@ -557,7 +557,8 @@ public partial class PixelClicker
 
         // Copy only the visuals (mesh + material) so we don't duplicate this script.
         MeshFilter srcFilter = pixelRenderer != null ? pixelRenderer.GetComponent<MeshFilter>() : null;
-        Mesh copyMesh = MeshFor(IsValidTier(tierIndex) ? LookOf(tiers[tierIndex]) : null);
+        PixelLook huskLook = IsValidTier(tierIndex) ? LookOf(tiers[tierIndex]) : null;
+        Mesh copyMesh = MeshFor(huskLook, huskLook != null ? huskLook.modelHuskDamage : 0f);
         CopyHuskVisuals(copy, tierIndex, stored, flyType, srcFilter, copyMesh);
 
         // Collider with a physics material so bounce/friction are tweakable.
@@ -656,8 +657,7 @@ public partial class PixelClicker
                 float glowMul = styled != null ? styled.glowScale : 1f;
                 block.SetColor("_EmissionColor", look.glow
                     ? new Color(look.color.r, look.color.g, look.color.b, 1f) * (look.glowIntensity * glowMul)
-                    : styled != null && styled.emission > 0f
-                        ? new Color(drawColor.r, drawColor.g, drawColor.b, 1f) * styled.emission : Color.black);
+                    : new Color(drawColor.r, drawColor.g, drawColor.b, 1f) * LookEmission(styled, styled != null ? styled.modelHuskDamage : 0f));
             }
             else
             {
@@ -895,8 +895,7 @@ public partial class PixelClicker
         float glowMul = styled != null ? styled.glowScale : 1f;
         block.SetColor("_EmissionColor", tier.glow
             ? new Color(tier.color.r, tier.color.g, tier.color.b, 1f) * (tier.glowIntensity * glowMul)
-            : styled != null && styled.emission > 0f
-                ? new Color(drawColor.r, drawColor.g, drawColor.b, 1f) * styled.emission : Color.black);
+            : new Color(drawColor.r, drawColor.g, drawColor.b, 1f) * LookEmission(styled, 0f));
         mr.SetPropertyBlock(block);
 
         if (styled != null)

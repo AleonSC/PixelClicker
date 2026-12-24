@@ -64,6 +64,25 @@ public class PixelLook
     [Tooltip("Tough pixels (several clicks to collect): white cracks spread over the pixel with every hit, more with each click.")]
     public bool damageCracks = false;
 
+    /// <summary>The blocks modelled in Blender (PixelBlockModels.cs; the names are the files in Resources/BlockModels). New ones go at the end.</summary>
+    public enum BlockModel { None = 0, Treasure = 1, Meteor = 2, GreatOak = 3 }
+
+    [Header("Blender model")]
+    [Tooltip("Draw this model (made in Blender, Resources/BlockModels) instead of a cube. It has its own textures and its parts move as the block is hit; the settings above are only used when it is None or its files are missing.")]
+    public BlockModel blockModel = BlockModel.None;
+
+    [Min(0f)]
+    [Tooltip("Blender model: how strongly its glowing parts (lava, gold, gem) shine while the block is whole.")]
+    public float modelGlow = 0.5f;
+
+    [Min(0f)]
+    [Tooltip("Blender model: how strongly they shine when the block is about to break.")]
+    public float modelGlowBroken = 2f;
+
+    [Range(0f, 1f)]
+    [Tooltip("Blender model: how broken the husks look (0 = whole, 1 = fully opened).")]
+    public float modelHuskDamage = 0f;
+
     [Header("Outline")]
     [Tooltip("Draw glowing neon lines along the 12 edges of the cube.")]
     public bool outline = false;
