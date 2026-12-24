@@ -295,9 +295,6 @@ public partial class PixelShop : MonoBehaviour
     [SerializeField] private bool openWhenFirstAvailable = false;
 
     [Header("Text")]
-    [Tooltip("Title text size of the currency panel beside the shop (it uses 0.8x this). The shop window's own title is the standard window title.")]
-    [SerializeField] private float titleFontSize = 56f;
-
     [Tooltip("Pack name text size.")]
     [SerializeField] private float nameFontSize = 40f;
 
