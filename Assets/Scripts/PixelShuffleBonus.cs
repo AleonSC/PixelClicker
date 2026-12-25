@@ -165,7 +165,7 @@ public class PixelShuffleBonus : MonoBehaviour
         Image bg = go.GetComponent<Image>();
         bg.color = new Color(0.07f, 0.09f, 0.14f, 0.92f);
         bg.raycastTarget = false;
-        PixelUIKit.StyleBox(bg);
+        PixelUIKit.StyleTip(bg);
         box = go.GetComponent<RectTransform>();
         box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 1f);
         box.sizeDelta = new Vector2(430f, 120f);
@@ -192,6 +192,7 @@ public class PixelShuffleBonus : MonoBehaviour
         GameObject f = new GameObject("Bar Fill", typeof(RectTransform), typeof(Image));
         f.transform.SetParent(track.transform, false);
         f.GetComponent<Image>().raycastTarget = false;
+        PixelUIKit.StyleProgress(track.GetComponent<Image>(), f.GetComponent<Image>());
         fill = f.GetComponent<RectTransform>();
         fill.anchorMin = Vector2.zero; fill.anchorMax = Vector2.one;
         fill.offsetMin = fill.offsetMax = Vector2.zero;

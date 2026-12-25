@@ -542,13 +542,13 @@ public class PixelDeviceCard : MonoBehaviour
         go.transform.SetParent(parent, false);
         b.root = go.GetComponent<RectTransform>();
         Image bg = go.GetComponent<Image>();
-        PixelUIKit.StyleBox(bg, true);
         bg.raycastTarget = false;
         GameObject f = new GameObject("Fill", typeof(RectTransform), typeof(Image));
         f.transform.SetParent(go.transform, false);
         b.fill = f.GetComponent<Image>();
         b.fill.color = PixelUITheme.HighlightColor;
         b.fill.raycastTarget = false;
+        PixelUIKit.StyleProgress(bg, b.fill);
         RectTransform fr = b.fill.rectTransform;
         fr.anchorMin = new Vector2(0f, 0f); fr.anchorMax = new Vector2(1f, 1f);
         fr.offsetMin = new Vector2(3f, 3f); fr.offsetMax = new Vector2(-3f, -3f);

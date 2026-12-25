@@ -627,7 +627,6 @@ public class PixelGoldenSnitch : MonoBehaviour
         Image back = bar.GetComponent<Image>();
         back.color = new Color(0.06f, 0.05f, 0.03f, 0.85f);
         back.raycastTarget = false;
-        PixelUIKit.StyleBox(back, true);
         barRoot = bar.GetComponent<RectTransform>();
         barRoot.anchorMin = barRoot.anchorMax = Vector2.zero;
         barRoot.pivot = new Vector2(0.5f, 0f);
@@ -637,6 +636,7 @@ public class PixelGoldenSnitch : MonoBehaviour
         barFillImage = fill.GetComponent<Image>();
         barFillImage.color = gold;
         barFillImage.raycastTarget = false;
+        PixelUIKit.StyleProgress(back, barFillImage);
         barFill = fill.GetComponent<RectTransform>();
         barFill.anchorMin = new Vector2(0f, 0f);
         barFill.anchorMax = new Vector2(0f, 1f);

@@ -124,7 +124,7 @@ public partial class PixelShop
         glow.transform.SetSiblingIndex(panelObject.transform.GetSiblingIndex());   // just behind the panel
         glow.GetComponent<Image>().raycastTarget = false;
         glow.GetComponent<PixelMenuPanelGlow>().target = panelRect;
-        PixelUIKit.StyleBox(glow.GetComponent<Image>());
+        PixelUIKit.StyleGlow(glow.GetComponent<Image>());
         PixelMenuFx.BuildTitleLine(panelRect, panelPadding, -(headerHeight + tabsDrop * 0.3f), panelWidth - panelPadding * 2f);   // the sliding white segment under the tabs
 
         // Help button (blue square with a question mark, in the standard right header slot just left of the X): hold it to replay the shop tutorial.
@@ -715,6 +715,7 @@ public partial class PixelShop
         GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
         fill.transform.SetParent(back.transform, false);
         fill.GetComponent<Image>().color = trackerBarFillColor;
+        PixelUIKit.StyleProgress(back.GetComponent<Image>(), fill.GetComponent<Image>());
         t.fill = fill.GetComponent<RectTransform>();
         t.fill.anchorMin = Vector2.zero;
         t.fill.anchorMax = new Vector2(0f, 1f);
@@ -807,11 +808,10 @@ public partial class PixelShop
         PixelUIKit.SetRole(image, role);
     }
 
-    /// <summary>The shop's extras on a button made elsewhere (the window builder's X and header buttons): the press pulse and the fancy menu shine.</summary>
+    /// <summary>The shop's extras on a button made elsewhere (the window builder's X and header buttons): the fancy menu shine.</summary>
     private static void ShopButtonExtras(Button button)
     {
         if (button == null) return;
-        button.gameObject.AddComponent<PixelButtonPulse>();   // a neon rim in the button's colour comes out from under it on every press
         PixelMenuFx.DecorateAll(button.transform);   // the fancy menu's brighten / shine / press (this button only)
     }
 

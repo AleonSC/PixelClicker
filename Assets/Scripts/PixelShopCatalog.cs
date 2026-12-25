@@ -255,6 +255,7 @@ public partial class PixelShop
         fill.transform.SetParent(bar.transform, false);
         fill.GetComponent<Image>().color = savingBarColor;
         fill.GetComponent<Image>().raycastTarget = false;
+        PixelUIKit.StyleProgress(bar.GetComponent<Image>(), fill.GetComponent<Image>());
         savingFill = fill.GetComponent<RectTransform>();
         savingFill.anchorMin = new Vector2(0f, 0f);
         savingFill.anchorMax = new Vector2(0f, 1f);

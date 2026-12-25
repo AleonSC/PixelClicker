@@ -7,7 +7,7 @@
 //     stripe on the left widens, a light shine sweeps across (on hover and every few seconds, offset per button), press squishes it, a small pixel icon (Floppy / Cog / Door) sits on the
 //     left, and every time the menu opens the buttons slide in one after the other (entranceStagger).
 //   * PixelMenuBackdrop (PixelPauseMenu.BuildUI -> BuildBackdrop): soft pixel motes drifting up behind the panel + a darkening vignette over the dimmer.
-//   * PixelMenuPanelGlow: a rounded glow behind the main panel that slowly cycles colour and breathes; PixelMenuTitleLine: a light segment sliding along a line under the title.
+//   * PixelMenuPanelGlow: a rounded glow behind the main panel that slowly cycles colour and breathes; PixelMenuTitleLine: a light sliding along the accent line (PixelUIKit.StyleLine) under the title.
 //   * The SETTINGS and STATS screens get the lighter button animation (PixelMenuFx.DecorateAll: brighten, shine, press; no scaling inside scroll lists).
 //   * The docked HUD buttons also get the light animation WITH the idle shine (DecorateHud), and the SHOP gets the same treatment (its buttons, a glow behind the panel and the sliding title line; PixelShop.BuildPanel / CreateButton).
 //   * PixelQuitFx: the Quit to... box darkens the screen and pours flickering red neon light round the window (PixelPauseMenu.BuildQuitPanel).
@@ -116,23 +116,27 @@ public static class PixelMenuFx
             glow.transform.SetSiblingIndex(mainPanel.transform.GetSiblingIndex());   // just behind the panel
             glow.GetComponent<Image>().raycastTarget = false;
             glow.GetComponent<PixelMenuPanelGlow>().target = mainPanel;
-            PixelUIKit.StyleBox(glow.GetComponent<Image>());
+            PixelUIKit.StyleGlow(glow.GetComponent<Image>());
         }
     }
 
     /// <summary>The same sliding light line under a window's title, stretched across the window ('y' = distance from the window's top edge, 'margin' = space at both ends).</summary>
-    public static void AddWindowLine(Transform window, float y, float margin = 24f)
+    public static GameObject AddWindowLine(Transform window, float y, float margin = 24f)
     {
-        if (window == null) return;
+        if (window == null) return null;
         GameObject line = new GameObject("Fancy Title Line", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(PixelMenuTitleLine));
         line.transform.SetParent(window, false);
         Image im = line.GetComponent<Image>();
-        im.color = new Color(1f, 1f, 1f, 0.12f);
+        im.color = new Color(1f, 1f, 1f, 0.8f);
         im.raycastTarget = false;
+        PixelUIKit.StyleLine(im);
+        PixelUISkin skin = window.GetComponent<PixelUISkin>();
+        if (skin != null && skin.IsWindow) skin.SetHeader(y, false);   // (the header's tint ends at this line, which takes the place of the standard one)
         RectTransform r = line.GetComponent<RectTransform>();
         r.anchorMin = new Vector2(0f, 1f); r.anchorMax = new Vector2(1f, 1f); r.pivot = new Vector2(0.5f, 1f);
-        r.sizeDelta = new Vector2(-2f * margin, 4f);
+        r.sizeDelta = new Vector2(-2f * margin, 3f);
         r.anchoredPosition = new Vector2(0f, -y);
+        return line;
     }
 
     /// <summary>A sliding light segment under the title.</summary>
@@ -143,11 +147,12 @@ public static class PixelMenuFx
         line.GetComponent<PixelMenuTitleLine>().neon = neon;
         line.transform.SetParent(panel, false);
         Image im = line.GetComponent<Image>();
-        im.color = neon ? new Color(0.3f, 0.8f, 1f, 0.4f) : new Color(1f, 1f, 1f, 0.12f);
+        im.color = neon ? new Color(0.3f, 0.8f, 1f, 0.4f) : new Color(1f, 1f, 1f, 0.8f);
         im.raycastTarget = false;
+        if (!neon) PixelUIKit.StyleLine(im);
         RectTransform r = line.GetComponent<RectTransform>();
         r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 1f);
-        r.sizeDelta = new Vector2(width, 4f);
+        r.sizeDelta = new Vector2(width, neon ? 4f : 3f);
         r.anchoredPosition = new Vector2(x, y);
     }
 }
@@ -427,7 +432,7 @@ public class PixelMenuPanelGlow : MonoBehaviour
         if (!on) return;
         float t = Time.unscaledTime;
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
-        float grow = 26f + 8f * Mathf.Sin(t * 1.7f);
+        float grow = 10f + 8f * Mathf.Sin(t * 1.7f);
         rect.sizeDelta = target.rect.size + new Vector2(grow, grow);
         rect.anchoredPosition = target.anchoredPosition;
         rect.localScale = target.localScale;   // (follows a window's pop-open animation)
@@ -489,11 +494,12 @@ public class PixelMenuTitleLine : MonoBehaviour
         {
             GameObject s = new GameObject("Segment", typeof(RectTransform), typeof(Image));
             s.transform.SetParent(transform, false);
-            s.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.85f);
+            s.GetComponent<Image>().sprite = HaloSprite();   // (soft ends, like a passing light)
+            s.GetComponent<Image>().color = Color.white;
             s.GetComponent<Image>().raycastTarget = false;
             seg = s.GetComponent<RectTransform>();
             seg.anchorMin = new Vector2(0f, 0f); seg.anchorMax = new Vector2(0f, 1f); seg.pivot = new Vector2(0.5f, 0.5f);
-            seg.sizeDelta = new Vector2(90f, 0f);
+            seg.sizeDelta = new Vector2(200f, 10f);          // (taller than the line, which clips it: only the bright middle shows)
         }
     }
 

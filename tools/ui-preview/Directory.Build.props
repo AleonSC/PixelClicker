@@ -1,0 +1,4 @@
+<Project>
+  <!-- (all build files go into the git-ignored .cache folder) -->
+  <PropertyGroup><BaseIntermediateOutputPath>.cache/obj/</BaseIntermediateOutputPath></PropertyGroup>
+</Project>

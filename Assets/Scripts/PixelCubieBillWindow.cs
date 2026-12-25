@@ -117,7 +117,6 @@ public class PixelCubieBillWindow : MonoBehaviour
             Image trackImg = track.GetComponent<Image>();
             trackImg.color = new Color(0f, 0f, 0f, 0.35f);
             trackImg.raycastTarget = false;
-            PixelUIKit.StyleBox(trackImg, true);
             Place(track.GetComponent<RectTransform>(), new Vector2(Pad + nameW + Gap, ry - RowH * 0.3f), new Vector2(barW, RowH * 0.4f));
             GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(track.transform, false);
@@ -125,6 +124,7 @@ public class PixelCubieBillWindow : MonoBehaviour
             fillImg.raycastTarget = false;
             int t = clicker.IndexOf(bill.Colours[i]);
             fillImg.color = t >= 0 ? clicker.Tiers[t].UIColor : Color.white;
+            PixelUIKit.StyleProgress(trackImg, fillImg);
             r.fill = fill.GetComponent<RectTransform>();
             r.fill.anchorMin = Vector2.zero; r.fill.anchorMax = new Vector2(0f, 1f);
             r.fill.offsetMin = new Vector2(3f, 3f); r.fill.offsetMax = new Vector2(-3f, -3f);

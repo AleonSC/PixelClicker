@@ -23,6 +23,7 @@ public partial class PixelLog
         go.transform.SetParent(achievementsContent, false);
         row.background = go.GetComponent<Image>();
         row.background.color = achievementRowColor;   // a panel per achievement, with a gap between them
+        PixelUIKit.StyleBox(row.background);
         row.rect = go.GetComponent<RectTransform>();
         row.rect.anchorMin = new Vector2(0f, 1f);
         row.rect.anchorMax = new Vector2(1f, 1f);
@@ -58,6 +59,7 @@ public partial class PixelLog
         frame.transform.SetSiblingIndex(0);
         frame.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.6f);
         frame.GetComponent<Image>().raycastTarget = false;
+        PixelUIKit.StyleButtonLook(frame.GetComponent<Image>());
         RectTransform fr = frame.GetComponent<RectTransform>();
         fr.anchorMin = fr.anchorMax = fr.pivot = new Vector2(0f, 0.5f);
         fr.sizeDelta = new Vector2(boxSize, boxSize);
@@ -66,6 +68,7 @@ public partial class PixelLog
         inner.transform.SetParent(frame.transform, false);
         inner.GetComponent<Image>().color = new Color(0.05f, 0.05f, 0.08f, 1f);
         inner.GetComponent<Image>().raycastTarget = false;
+        PixelUIKit.StyleBox(inner.GetComponent<Image>(), true);
         RectTransform inr = inner.GetComponent<RectTransform>();
         inr.anchorMin = Vector2.zero; inr.anchorMax = Vector2.one;
         inr.offsetMin = new Vector2(3f, 3f); inr.offsetMax = new Vector2(-3f, -3f);
@@ -127,6 +130,7 @@ public partial class PixelLog
         fill.transform.SetParent(back.transform, false);
         barFill = fill.GetComponent<Image>();
         barFill.raycastTarget = false;
+        PixelUIKit.StyleProgress(back.GetComponent<Image>(), barFill);
         barFillRect = fill.GetComponent<RectTransform>();
         barFillRect.anchorMin = Vector2.zero;
         barFillRect.anchorMax = new Vector2(0f, 1f);

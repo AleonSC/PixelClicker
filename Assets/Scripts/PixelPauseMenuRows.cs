@@ -61,6 +61,7 @@ public partial class PixelPauseMenu
         GameObject panel = new GameObject(objectName, typeof(RectTransform), typeof(Image));
         panel.transform.SetParent(menuRoot.transform, false);
         PixelUIKit.StyleWindow(panel.GetComponent<Image>(), WindowShade.Window);   // (the theme window colour, live)
+        PixelUIKit.AddWindowLights(panel.GetComponent<Image>());
         RectTransform rect = panel.GetComponent<RectTransform>();
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = panelSize;
@@ -215,7 +216,7 @@ public partial class PixelPauseMenu
             Image bg = box.GetComponent<Image>();
             bg.color = new Color(0.05f, 0.06f, 0.09f, 0.96f);
             bg.raycastTarget = false;
-            PixelUIKit.StyleBox(bg);
+            PixelUIKit.StyleTip(bg);
             settingTipRect = box.GetComponent<RectTransform>();
             settingTipRect.anchorMin = settingTipRect.anchorMax = new Vector2(0.5f, 0.5f);
             settingTipLabel = MakeText(box.transform, "Text", "", rowFontSize * 0.6f, FontStyles.Normal);

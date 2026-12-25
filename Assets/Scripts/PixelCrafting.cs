@@ -611,7 +611,7 @@ public partial class PixelCrafting : MonoBehaviour, IPixelDatabaseSource
             Image bg = tipRoot.GetComponent<Image>();
             bg.color = new Color(0.07f, 0.09f, 0.13f, 0.97f);
             bg.raycastTarget = false;
-            PixelUIKit.StyleBox(bg);
+            PixelUIKit.StyleTip(bg);
             tipRect = tipRoot.GetComponent<RectTransform>();
             tipRect.anchorMin = tipRect.anchorMax = new Vector2(0.5f, 0.5f);
             tipLabel = MakeLabel(tipRoot.transform, "Text", "", fontSize * 0.75f, TextAlignmentOptions.Center, FontStyles.Normal);

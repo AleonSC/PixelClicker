@@ -159,6 +159,7 @@ public class PixelDaylight : MonoBehaviour
         Image fi = f.GetComponent<Image>();
         fi.color = new Color(1f, 0.82f, 0.25f, 1f);
         fi.raycastTarget = false;
+        PixelUIKit.StyleProgress(track.GetComponent<Image>(), fi);
         fill = f.GetComponent<RectTransform>();
         fill.anchorMin = Vector2.zero; fill.anchorMax = new Vector2(0f, 1f); fill.pivot = new Vector2(0f, 0.5f);
         fill.offsetMin = fill.offsetMax = Vector2.zero;

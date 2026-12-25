@@ -570,6 +570,7 @@ public partial class PixelLog : MonoBehaviour
             tipRoot.transform.SetParent(canvasRoot.transform, false);
             tipRoot.GetComponent<Image>().color = new Color(0.05f, 0.05f, 0.09f, 0.97f);
             tipRoot.GetComponent<Image>().raycastTarget = false;
+            PixelUIKit.StyleTip(tipRoot.GetComponent<Image>());
             tipRect = tipRoot.GetComponent<RectTransform>();
             tipRect.anchorMin = tipRect.anchorMax = new Vector2(0.5f, 0.5f);
             tipRect.pivot = new Vector2(0f, 1f);
@@ -802,6 +803,7 @@ public partial class PixelLog : MonoBehaviour
             Image bi = border.GetComponent<Image>();
             bi.color = swatchBorderColor;
             bi.raycastTarget = false;
+            PixelUIKit.StyleButtonLook(bi);
             RectTransform brt = border.GetComponent<RectTransform>();
             brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0f, 0.5f);
             brt.sizeDelta = new Vector2(swatchSize, swatchSize);
@@ -816,6 +818,7 @@ public partial class PixelLog : MonoBehaviour
             fr.offsetMax = new Vector2(-swatchBorderSize, -swatchBorderSize);
             row.swatch = fill.GetComponent<Image>();
             row.swatch.raycastTarget = false;
+            PixelUIKit.StyleButtonLook(row.swatch);
 
             nameLeft = swatchSize + 16f;
         }

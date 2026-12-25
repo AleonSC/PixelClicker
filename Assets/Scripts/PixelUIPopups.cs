@@ -45,6 +45,7 @@ public partial class PixelUI
         Image bg = tooltipRoot.GetComponent<Image>();
         bg.color = tooltipColor;
         bg.raycastTarget = false;
+        PixelUIKit.StyleTip(bg);
         tooltipRect = tooltipRoot.GetComponent<RectTransform>();
         tooltipRect.anchorMin = tooltipRect.anchorMax = new Vector2(0.5f, 0.5f);
         tooltipRect.pivot = new Vector2(0f, 1f);

@@ -47,6 +47,7 @@ public partial class PixelShop
         go.transform.SetParent(canvasRoot.transform, false);
         go.GetComponent<Image>().color = new Color(0.04f, 0.04f, 0.06f, 0.96f);
         go.GetComponent<Image>().raycastTarget = false;
+        PixelUIKit.StyleTip(go.GetComponent<Image>());
         currencyTipRect = go.GetComponent<RectTransform>();
         currencyTipRect.anchorMin = currencyTipRect.anchorMax = new Vector2(0.5f, 0.5f);
         currencyTipRect.pivot = new Vector2(0f, 1f);

@@ -465,7 +465,7 @@ public class PixelDidYouKnow : MonoBehaviour
         boxImage = panel.GetComponent<Image>();
         boxImage.color = boxColor;
         boxImage.raycastTarget = true;   // (clicks on it never reach the cube)
-        PixelUIKit.StyleBox(boxImage);
+        PixelUIKit.StyleTip(boxImage);
         group = panel.GetComponent<CanvasGroup>();
 
         GameObject icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));

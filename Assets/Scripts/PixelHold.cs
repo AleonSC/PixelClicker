@@ -1,7 +1,7 @@
 // ---- System notes (moved here from CLAUDE.md) ----
 // PixelHold.cs
 //   LOOK (PixelHoldMeter): the meter sits to the RIGHT of the pointer (left when there is no room), bigger (ring 104, bar 300 x 30): dark plate, thick ring with a bright spark at its end and the percentage in the middle,
-//   a pulsing glow that strengthens as it fills, a pop-in; the bar version has a glossy fill, a rim and a spark. First person pry puts it beside the crosshair.
+//   a pulsing glow that strengthens as it fills, a pop-in; the bar version has a glowing fill and a spark. First person pry puts it beside the crosshair.
 //   PixelHold.Update(caller, target, seconds, label, colour, circle, buildSound, useLeft): hold-the-right (or, useLeft, the LEFT) mouse-button helper with a filling bar next to the
 //   pointer (PixelHoldMeter, built lazily) or, with circle = true, ONLY a ring that fills round the cursor (no text) and a rising 'buildup' sound that stops when the hold ends
 //   (PixelHold.ProgressOf(target) lets the owner react, e.g. the removed device glows red); true when the hold completes. Used by PixelConsumables.UpdateRemoval (hold on a placed
@@ -165,14 +165,12 @@ public class PixelHoldMeter : MonoBehaviour
         canvasRoot.transform.SetParent(transform, false);
         canvasRect = canvasRoot.GetComponent<RectTransform>();
 
-        // ---- The bar (a hold with a label): a dark plate with a light rim, a glossy fill and a spark at its end.
-        GameObject bar = new GameObject("Bar", typeof(RectTransform), typeof(Image), typeof(Outline));
+        // ---- The bar (a hold with a label): a dark trough, a glowing fill and a spark at its end.
+        GameObject bar = new GameObject("Bar", typeof(RectTransform), typeof(Image));
         bar.transform.SetParent(canvasRoot.transform, false);
         Image barBg = bar.GetComponent<Image>();
         barBg.color = new Color(0.04f, 0.05f, 0.09f, 0.88f);
         barBg.raycastTarget = false;
-        Outline rim = bar.GetComponent<Outline>();
-        rim.effectColor = new Color(1f, 1f, 1f, 0.4f); rim.effectDistance = new Vector2(2f, -2f);
         barRect = bar.GetComponent<RectTransform>();
         barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0.5f);
         barRect.pivot = new Vector2(0f, 0.5f);
@@ -182,18 +180,13 @@ public class PixelHoldMeter : MonoBehaviour
         f.transform.SetParent(bar.transform, false);
         fillImage = f.GetComponent<Image>();
         fillImage.raycastTarget = false;
+        PixelUIKit.StyleProgress(barBg, fillImage);
         fill = f.GetComponent<RectTransform>();
         fill.anchorMin = Vector2.zero;
         fill.anchorMax = new Vector2(0f, 1f);
         fill.offsetMin = new Vector2(4f, 4f);
         fill.offsetMax = new Vector2(-4f, -4f);
         fill.pivot = new Vector2(0f, 0.5f);
-        GameObject gloss = new GameObject("Gloss", typeof(RectTransform), typeof(Image));
-        gloss.transform.SetParent(f.transform, false);
-        gloss.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.28f);
-        gloss.GetComponent<Image>().raycastTarget = false;
-        RectTransform gr = gloss.GetComponent<RectTransform>();
-        gr.anchorMin = new Vector2(0f, 0.5f); gr.anchorMax = Vector2.one; gr.offsetMin = gr.offsetMax = Vector2.zero;
         barSparkImage = NewImage("Spark", bar.transform, Soft(), new Color(1f, 1f, 1f, 0.9f));
         barSpark = barSparkImage.rectTransform;
         barSpark.anchorMin = barSpark.anchorMax = new Vector2(0f, 0.5f);

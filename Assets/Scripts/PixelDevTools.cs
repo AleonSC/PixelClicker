@@ -671,6 +671,7 @@ public partial class PixelDevTools : MonoBehaviour
         go.transform.SetParent(canvasRoot.transform, false);
         go.GetComponent<Image>().color = new Color(0.05f, 0.05f, 0.08f, 0.96f);
         go.GetComponent<Image>().raycastTarget = false;
+        PixelUIKit.StyleTip(go.GetComponent<Image>());
         tipRect = go.GetComponent<RectTransform>();
         tipRect.anchorMin = tipRect.anchorMax = new Vector2(0.5f, 0.5f);
         tipRect.pivot = new Vector2(0f, 1f);

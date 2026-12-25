@@ -20,7 +20,7 @@ namespace UnityEngine.EventSystems
     public interface IBeginDragHandler { void OnBeginDrag(PointerEventData eventData); }
     public interface IEndDragHandler { void OnEndDrag(PointerEventData eventData); }
     public interface IScrollHandler { void OnScroll(PointerEventData eventData); }
-    public class UIBehaviour : MonoBehaviour { }
+    public class UIBehaviour : MonoBehaviour { public virtual bool IsActive() => true; }
     public class BaseEventData { public GameObject selectedObject; public void Use() { } }
     public static class ExecuteEvents
     {
@@ -122,7 +122,9 @@ namespace UnityEngine.UI
         public void SetNativeSize() { }
     }
     public class RawImage : MaskableGraphic { public Texture texture; public Rect uvRect; public void SetNativeSize() { } }
-    public class Shadow : UIBehaviour { public Color effectColor; public Vector2 effectDistance; public bool useGraphicAlpha; }
+    public interface IMeshModifier { void ModifyMesh(VertexHelper verts); }
+    public abstract class BaseMeshEffect : UIBehaviour, IMeshModifier { protected Graphic graphic => GetComponent<Graphic>(); protected virtual void OnEnable() { } protected virtual void OnDisable() { } public abstract void ModifyMesh(VertexHelper vh); }
+    public class Shadow : BaseMeshEffect { public override void ModifyMesh(VertexHelper vh) { } public Color effectColor; public Vector2 effectDistance; public bool useGraphicAlpha; }
     public class Outline : Shadow { }
     public class RectMask2D : UIBehaviour { public Vector4 padding; public Vector2Int softness; }
     public class Mask : UIBehaviour { public bool showMaskGraphic; }
@@ -214,6 +216,7 @@ namespace TMPro
         public static int FindIntersectingLink(TMP_Text text, UnityEngine.Vector3 position, UnityEngine.Camera camera) => -1;
         public static int FindIntersectingCharacter(TMP_Text text, UnityEngine.Vector3 position, UnityEngine.Camera camera, bool visibleOnly) => -1;
     }
+    public struct VertexGradient { public Color topLeft, topRight, bottomLeft, bottomRight; public VertexGradient(Color color) { topLeft = topRight = bottomLeft = bottomRight = color; } public VertexGradient(Color color0, Color color1, Color color2, Color color3) { topLeft = color0; topRight = color1; bottomLeft = color2; bottomRight = color3; } }
     public abstract class TMP_Text : MaskableGraphic
     {
         public virtual string text { get; set; }
@@ -221,6 +224,7 @@ namespace TMPro
         public float fontSize, fontSizeMin, fontSizeMax; public TMP_FontAsset font; public Material fontMaterial, fontSharedMaterial; public FontStyles fontStyle; public bool enableAutoSizing; public bool richText; public bool enableWordWrapping;
         public TextWrappingModes textWrappingMode; public TextOverflowModes overflowMode; public TextAlignmentOptions alignment; public int maxVisibleCharacters, maxVisibleLines, firstVisibleCharacter, pageToDisplay;
         public float lineSpacing, characterSpacing, wordSpacing, paragraphSpacing, margin2; public Vector4 margin; public bool isTextObjectScaleStatic, parseCtrlCharacters, extraPadding, enableKerning, isOrthographic, enableVertexGradient, overrideColorTags, isRightToLeftText;
+        public VertexGradient colorGradient;
         public Color faceColor; public Color32 outlineColor; public float outlineWidth; public Vector2 fontSizeDelta;
         public TMP_TextInfo textInfo; public bool isTextTruncated; public int characterCount; public float preferredWidth, preferredHeight, flexibleWidth, flexibleHeight, minWidth, minHeight; public Bounds textBounds, bounds;
         public Vector2 GetPreferredValues() => default; public Vector2 GetPreferredValues(string text) => default; public Vector2 GetPreferredValues(float width, float height) => default; public Vector2 GetPreferredValues(string text, float width, float height) => default;

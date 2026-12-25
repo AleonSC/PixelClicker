@@ -791,6 +791,7 @@ public class PixelToggles : MonoBehaviour
         hintObject = new GameObject("Toggles Hint", typeof(RectTransform), typeof(Image));
         hintObject.transform.SetParent(canvasRoot.transform, false);
         hintObject.GetComponent<Image>().color = hintColor;
+        PixelUIKit.StyleTip(hintObject.GetComponent<Image>());
         RectTransform hr = hintObject.GetComponent<RectTransform>();
         hr.anchorMin = hr.anchorMax = hr.pivot = new Vector2(1f, 0.5f);
         hr.sizeDelta = hintSize;
@@ -883,7 +884,7 @@ public class PixelToggles : MonoBehaviour
             Image bg = go.GetComponent<Image>();
             bg.color = new Color(0.04f, 0.05f, 0.09f, 0.96f);
             bg.raycastTarget = false;
-            PixelUIKit.StyleBox(bg);
+            PixelUIKit.StyleTip(bg);
             tabTipRect = go.GetComponent<RectTransform>();
             tabTipRect.anchorMin = tabTipRect.anchorMax = new Vector2(0f, 1f);
             tabTipRect.pivot = new Vector2(0.5f, 1f);
@@ -942,7 +943,7 @@ public class PixelToggles : MonoBehaviour
         Image tipBg = tip.GetComponent<Image>();
         tipBg.color = new Color(0.04f, 0.05f, 0.09f, 0.96f);
         tipBg.raycastTarget = false;
-        PixelUIKit.StyleBox(tipBg);
+        PixelUIKit.StyleTip(tipBg);
         RectTransform tipRect = tip.GetComponent<RectTransform>();
         tipRect.anchorMin = tipRect.anchorMax = new Vector2(0.5f, 0f);
         tipRect.pivot = new Vector2(1f, 1f);
@@ -974,7 +975,7 @@ public class PixelToggles : MonoBehaviour
             Image bg = go.GetComponent<Image>();
             bg.color = new Color(0.04f, 0.05f, 0.09f, 0.96f);
             bg.raycastTarget = false;
-            PixelUIKit.StyleBox(bg);
+            PixelUIKit.StyleTip(bg);
             noteTipRect = go.GetComponent<RectTransform>();
             noteTipRect.anchorMin = noteTipRect.anchorMax = new Vector2(0.5f, 0.5f);
             noteTipLabel = PixelUIKit.CreateText(font, go.transform, "Text", "", fontSize * 0.85f, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, Color.white);

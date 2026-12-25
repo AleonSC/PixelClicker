@@ -1238,7 +1238,7 @@ public class PixelBank : MonoBehaviour
         Image bg = box.GetComponent<Image>();
         bg.color = new Color(0.05f, 0.06f, 0.09f, 0.96f);
         bg.raycastTarget = false;
-        PixelUIKit.StyleBox(bg);
+        PixelUIKit.StyleTip(bg);
         tipRect = box.GetComponent<RectTransform>();
         tipRect.anchorMin = tipRect.anchorMax = new Vector2(0.5f, 0.5f);
         tipLabel = PixelUIKit.CreateText(font, box.transform, "Text", "", 24f, TextAlignmentOptions.Center, FontStyles.Normal, Color.white);
@@ -1412,6 +1412,7 @@ public class PixelBank : MonoBehaviour
         row.go.transform.SetParent(content, false);
         row.background = row.go.GetComponent<Image>();
         row.background.color = rowColor;
+        PixelUIKit.StyleBox(row.background);
         RectTransform rr = row.go.GetComponent<RectTransform>();
         rr.anchorMin = new Vector2(0f, 1f);
         rr.anchorMax = new Vector2(1f, 1f);
@@ -1433,6 +1434,7 @@ public class PixelBank : MonoBehaviour
         swatchObject.transform.SetParent(row.go.transform, false);
         row.swatch = swatchObject.GetComponent<Image>();
         row.swatch.raycastTarget = false;
+        PixelUIKit.StyleButtonLook(row.swatch);
         RectTransform sr = swatchObject.GetComponent<RectTransform>();
         sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(0f, 0.5f);
         sr.sizeDelta = new Vector2(rowHeight * 0.55f, rowHeight * 0.55f);
