@@ -7,7 +7,7 @@ of a few windows and paints the result the way a Linear colour space project ble
 tools/ui-preview/preview.sh
 ```
 
-Output: `tools/ui-preview/out/new.png` (the skin as it is now) and `old.png` (the look before the skin, for comparison). Not committed.
+Output: `tools/ui-preview/out/new.png` (the skin as it is now) and `old.png` (the look before the skin, for comparison). Not committed. `SCALE=2 tools/ui-preview/preview.sh` draws them at double size.
 
 - Change the look in the `Build...` methods of `PixelUISkinShapes.cs`, run it, look at the picture.
 - The mock-up (windows, colours) is the `scene()` function in `render.py`; its colours are copies of `PixelUITheme`'s defaults.

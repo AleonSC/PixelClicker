@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-W, H, SCALE = 1920, 1080, 1
+W, H, SCALE = 1920, 1080, int(os.environ.get("SCALE", 1))   # (SCALE=2 = a sharp picture to show someone)
 OUT, OLD = sys.argv[1], len(sys.argv) > 2 and sys.argv[2] == "old"
 FONT = "/usr/share/fonts/opentype/inter/"
 lin = lambda v: np.where(v <= 0.04045, v / 12.92, ((np.maximum(v, 0) + 0.055) / 1.055) ** 2.4)
@@ -221,18 +221,18 @@ def old_sprite(kind, color):
 
 def draw_old(kind, x, y, w, h, color):
     if kind in ("Bar", "Plain"):
-        blend(int(y), int(x), lin(np.array(color[:3])), np.full((int(h), int(w)), color[3]))
+        blend(int(y * SCALE), int(x * SCALE), lin(np.array(color[:3])), np.full((int(h * SCALE), int(w * SCALE)), color[3]))
         return
     tex, b, tint = old_sprite(kind, color)
     n = tex.shape[0]
 
     def axis(size):
-        size = int(round(size)); p = np.arange(size) + 0.5; e = min(b, size / 2)
+        count = int(round(size * SCALE)); p = (np.arange(count) + 0.5) / SCALE; e = min(b, size / 2)
         return np.where(p < e, p * b / e, np.where(p > size - e, n - (size - p) * b / e, b + (p - e) / max(size - 2 * e, 1e-6) * (n - 2 * b)))
     u, v = np.meshgrid(axis(w), axis(h)[::-1])
     full = np.concatenate([lin(tex[..., :3]), tex[..., 3:]], -1)
     s = sample([full], u / n, v / n, 0)
-    blend(int(y), int(x), s[..., :3] * lin(np.array(tint[:3])), s[..., 3] * tint[3])
+    blend(int(y * SCALE), int(x * SCALE), s[..., :3] * lin(np.array(tint[:3])), s[..., 3] * tint[3])
 
 
 def draw_text(s, x, y, w, h, size, color, align, bold, spacing, gradient):
