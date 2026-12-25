@@ -136,6 +136,7 @@ public class PixelVacuumDevice : PixelPlacedDevice
             blade.transform.localRotation = Quaternion.Euler(0f, i * 60f, 0f);
             blade.transform.localScale = new Vector3(R * 1.5f, H * 0.012f, R * 0.14f);
         }
+        PixelDeviceModels.Dress(clicker, root, "Vacuum", isPreview, previewOpacity, d.color, new Vector3(d.bodyDiameter / 0.7f, d.bodyHeight / 1f, d.bodyDiameter / 0.7f));
     }
 
     /// <summary>A surface of revolution (a turned body): flared base, straight body, slim waist, funnel mouth with a thin lip and a hollow top.</summary>

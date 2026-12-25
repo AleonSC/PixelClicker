@@ -474,7 +474,7 @@ public class PixelConveyor : MonoBehaviour
 
     private void Rebuild(Vector3 from, Vector3 to)
     {
-        for (int i = transform.childCount - 1; i >= 0; i--) { GameObject old = transform.GetChild(i).gameObject; old.SetActive(false); Destroy(old); }
+        PixelDeviceModels.ClearParts(transform);
         ribs.Clear();
         arrowRenderers.Clear();
         jointKey = null; joint = null;   // (the corner filler was a child: gone with the rest)
@@ -541,6 +541,7 @@ public class PixelConveyor : MonoBehaviour
         arrowForward = k.Mat(accent, 0.1f, 0.3f);
         arrowReversed = k.Mat(ReversedArrowColor, 0.1f, 0.3f, ReversedArrowColor * 0.3f);
         PaintArrows();
+        PixelDeviceModels.Dress(clicker, gameObject, "Conveyor", ghostMode, 0.35f, null, Vector3.one * (unit / 0.5f));   // (the Blender model on top of these parts)
         RecordTrimParts();
         ApplyTrims();
         ApplySelection();
@@ -616,6 +617,7 @@ public class PixelConveyor : MonoBehaviour
             k.Box("Shroud Lip Side", r, new Vector3(s * (inner + t) * 0.5f, hgt * 0.5f, z - t), new Vector3(t * 1.6f, hgt + t * 1.6f, t * 2f), trim, default, false, 0.6f, 0.5f);
         k.Box("Shroud Tunnel", r, new Vector3(0f, hgt * 0.5f, -len * 0.5f + t * 0.5f), new Vector3(inner, hgt, t), dark, default, false, 0f, 0.1f);
         k.Box("Shroud Floor", r, new Vector3(0f, 0.02f * unit, -back * 0.5f), new Vector3(inner, 0.04f * unit, len * 0.6f), dark, default, false, 0.1f, 0.2f);
+        PixelDeviceModels.Dress(clicker, root, "ConveyorShroud", false, 1f, body, Vector3.one * (unit / 0.5f));
         return root;
     }
 

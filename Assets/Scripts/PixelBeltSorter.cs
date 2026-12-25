@@ -150,7 +150,7 @@ public class PixelBeltSorter : MonoBehaviour, IPixelSocketDevice
 
     private void Rebuild(float width)
     {
-        for (int i = transform.childCount - 1; i >= 0; i--) { GameObject old = transform.GetChild(i).gameObject; old.SetActive(false); Destroy(old); }
+        PixelDeviceModels.ClearParts(transform);
         beltWidth = width;
         float u = unit, half = width * 0.5f, post = 0.18f * u, beamY = 1.5f * u;
         PixelFactoryKit k = new PixelFactoryKit(clicker, ghost);
@@ -173,6 +173,7 @@ public class PixelBeltSorter : MonoBehaviour, IPixelSocketDevice
         beamTopY = beamY + 0.13f * u;
         k.Box("Tray", transform, new Vector3(0f, beamTopY + 0.04f * u, 0f), new Vector3(0.8f * u, 0.07f * u, 0.8f * u), dark, default, false, 0.4f, 0.5f);
         k.Box("Tray Rim", transform, new Vector3(0f, beamTopY + 0.085f * u, 0f), new Vector3(0.86f * u, 0.02f * u, 0.86f * u), teal);
+        PixelDeviceModels.Dress(clicker, gameObject, "BeltSorter", ghost, 0.35f, null, Vector3.one * (unit / 0.5f));   // (the Blender model on top of these parts)
         slotModel = null;
         if (!ghost && hasFilter) MakeModel();
     }

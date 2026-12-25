@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><LangVersion>latest</LangVersion><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Unity)UnityEngine.CoreModule.dll" Private="false"/>
+    <Reference Include="$(Unity)UnityEngine.PhysicsModule.dll" Private="false"/>
+  </ItemGroup>
+</Project>

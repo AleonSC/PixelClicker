@@ -346,6 +346,14 @@ public class PixelRecycler : MonoBehaviour, IPixelSocketDevice, IPixelHuskRoom, 
 
     private static GameObject Build(PixelClicker clicker, bool ghost, bool colliders)
     {
+        GameObject root = BuildPlain(clicker, ghost, colliders);
+        PixelDeviceModels.Dress(clicker, root, "Recycler", ghost, 0.35f);
+        return root;
+    }
+
+    /// <summary>The same out of plain parts: its colliders and moving parts (the Blender model is hung on them, PixelDeviceModels).</summary>
+    private static GameObject BuildPlain(PixelClicker clicker, bool ghost, bool colliders)
+    {
         float u = Unit(clicker);
         float w = WidthHusks * u, d = DepthHusks * u, h = HeightHusks * u, t = 0.25f * u;
         PixelFactoryKit kit = new PixelFactoryKit(clicker, ghost);

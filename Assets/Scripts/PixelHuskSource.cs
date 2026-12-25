@@ -75,6 +75,7 @@ public class PixelHuskSource : MonoBehaviour, IPixelSocketDevice, IPixelHuskSour
         top.transform.SetParent(tr, false);
         top.transform.localPosition = new Vector3(0f, h + 0.9f * u, 0f);
         s.display = top.transform;
+        PixelDeviceModels.Dress(c, root, "HuskSource", ghostMode, 0.35f, null, Vector3.one * (u / 0.5f));   // (the Blender model on top of these parts)
         if (!ghostMode)
         {
             s.sockets = Ports(u);

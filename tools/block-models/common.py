@@ -116,7 +116,9 @@ def drop_hidden(ob, parts, damages=(0.0, 0.5, 1.0), rays=26):
     print(f"  hidden faces dropped: {n - seen.sum()} of {n}", flush=True)
 
 def lathe_mesh(profile, center, axis, mat, seg=12, spin=0.0):
-    """profile = [(radius, height)...], turned round 'axis' at 'center' (facing out)."""
+    """profile = [(radius, height)...], turned round 'axis' at 'center' (facing out). A profile that ends where it began makes a closed ring."""
+    loop = len(profile) > 3 and tuple(profile[0]) == tuple(profile[-1]) and profile[0][0] > 1e-6
+    if loop: profile = profile[:-1]
     a = np.array(axis, float); a /= np.linalg.norm(a)
     u = np.cross(a, [0, 0, 1] if abs(a[2]) < 0.9 else [1, 0, 0]); u /= np.linalg.norm(u); w = np.cross(a, u)
     vs, fs, rings = [], [], []
@@ -126,7 +128,7 @@ def lathe_mesh(profile, center, axis, mat, seg=12, spin=0.0):
         for k in range(seg):
             t = 2 * math.pi * k / seg + spin
             vs.append(np.array(center) + a * h + r * (math.cos(t) * u + math.sin(t) * w))
-    for A, B in zip(rings, rings[1:]):
+    for A, B in zip(rings, rings[1:] + (rings[:1] if loop else [])):
         for k in range(seg):
             k2 = (k + 1) % seg
             if len(A) == 1 and len(B) == 1: continue
@@ -135,6 +137,13 @@ def lathe_mesh(profile, center, axis, mat, seg=12, spin=0.0):
             else: fs.append((A[k], B[k], B[k2], A[k2]))
     ob = new_mesh("lathe", vs, fs, mat); m = ob.data
     fix_normals(ob)
+    if loop:
+        if sum(np.array(p.normal) @ (np.array(p.center) - np.array(center)) * p.area for p in m.polygons) < 0: m.flip_normals()
+        return ob
+    r_ends, r_most = max(profile[0][0], profile[-1][0]), max(r for r, _ in profile)
+    if min(profile[0][0], profile[-1][0]) > 1e-6 and len(profile) > 2 and r_ends <= min(r for r, _ in profile[1:-1]) and r_ends < r_most * 0.995:     # a disc or collar round a shaft (both ends on the shaft): it faces outwards
+        if sum(np.array(p.normal) @ (np.array(p.center) - np.array(center) - a * ((np.array(p.center) - np.array(center)) @ a)) * p.area for p in m.polygons) < 0: m.flip_normals()
+        return ob
     # an open shape can come out inside out: a cup or bell must face away from its axis, a flat plate along it
     out, up = 0.0, 0.0
     for p in m.polygons:
@@ -359,8 +368,8 @@ def _pixels(img):
     a = np.zeros(img.size[0] * img.size[1] * 4, np.float32); img.pixels.foreach_get(a)
     return a.reshape(img.size[1], img.size[0], 4)
 
-def bake(low, high=None, size=2048, extrusion=0.03, ray=0.0, samples=4, channels=("normal", "color", "metal", "rough", "emit")):
-    """Bakes the high mesh's channels into the low mesh's UVs (high None = the low mesh's own materials). Returns {channel: float image}."""
+def bake(low, high=None, size=2048, extrusion=0.03, ray=0.0, samples=4, channels=("normal", "color", "metal", "rough", "emit"), small=()):
+    """Bakes the high mesh's channels into the low mesh's UVs (high None = the low mesh's own materials); 'small' = the ones that do with half the size. Returns {channel: float image}."""
     s = bpy.context.scene
     s.cycles.samples = samples; s.cycles.use_denoising = False
     s.render.bake.margin = 8; s.render.bake.margin_type = "EXTEND"
@@ -370,7 +379,7 @@ def bake(low, high=None, size=2048, extrusion=0.03, ray=0.0, samples=4, channels
     if high is not None: activate(low, [high])
     else: activate(low)
     for c in channels:
-        img = _bake_target(low, size, "bake_" + c)
+        img = _bake_target(low, size // 2 if c in small else size, "bake_" + c)
         if c == "normal":
             show_all("solid")
             bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT")
@@ -654,9 +663,9 @@ def low_from(high, tris, name, calm=0):
     ob.data.polygons.foreach_set("use_smooth", np.ones(len(ob.data.polygons), bool)); ob.data.update()
     return ob
 
-def bake_apart(pairs, name, unwrapping, size, extrusion, ray, channels=("normal", "color", "metal", "rough", "emit")):
+def bake_apart(pairs, name, unwrapping, size, extrusion, ray, channels=("normal", "color", "metal", "rough", "emit"), gap=1.7, small=()):
     """Bakes [(high, low)...]: every pair stands on its own spot while baking, so rays never hit a neighbour. Returns the joined low mesh (back in place) and the maps."""
-    spot = lambda k: np.stack([(k % 8) * 1.7, (k // 8) * 1.7, k * 0.0], -1)
+    spot = lambda k: np.stack([(k % 8) * gap, (k // 8) * gap, k * 0.0], -1)
     for i, pair in enumerate(pairs):
         for ob in pair: set_attr(ob, "slot", i); set_coords(ob, coords(ob) + spot(np.array([i])))
     high = join([h for h, _ in pairs], "High"); low = join([l for _, l in pairs], name)
@@ -664,6 +673,6 @@ def bake_apart(pairs, name, unwrapping, size, extrusion, ray, channels=("normal"
     # hidden faces go first (judged with the pieces in place), then the UVs
     set_coords(low, coords(low) - off); unwrapping(low); off = spot(np.rint(get_attr(low, "slot")).astype(int)); rest = coords(low)
     set_coords(low, rest + off)
-    maps = bake(low, high, size, extrusion, ray, channels=channels)
+    maps = bake(low, high, size, extrusion, ray, channels=channels, small=small)
     bpy.data.objects.remove(high); set_coords(low, rest)
     return low, maps

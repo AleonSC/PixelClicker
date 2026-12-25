@@ -1,0 +1,13 @@
+<Project>
+  <!-- everything built goes into .cache (git-ignored) -->
+  <PropertyGroup>
+    <BaseOutputPath>$(MSBuildThisFileDirectory).cache/$(MSBuildProjectName)/bin/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory).cache/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>$(BaseOutputPath)</OutputPath>
+    <TargetFramework>net8.0</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Unity>$(MSBuildThisFileDirectory)../../compile-check/.cache/unity/lib/net45/</Unity>
+    <NoWarn>CS0414;CS0649;CS0169;CS0219;CS0618;CS0108;CS0114;CS8632;CS0067;CS0105;CS1701;CS1702;MSB3277;MSB3243;NU1701</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -88,7 +88,7 @@ public class PixelConveyorCombiner : MonoBehaviour, IPixelSocketDevice
     private void Rebuild(float width)
     {
         if (!ghost) PixelCoupling.RemoveAll(this);   // (its built-in couplings are children: made again below at the new inlets)
-        for (int i = transform.childCount - 1; i >= 0; i--) { GameObject old = transform.GetChild(i).gameObject; old.SetActive(false); Destroy(old); }
+        PixelDeviceModels.ClearParts(transform);
         beltWidth = width;
         float u = unit, half = width * 0.5f + 0.25f * u, h = 1.3f * u, len = 1.6f * u, t = 0.12f * u;
         PixelFactoryKit k = new PixelFactoryKit(clicker, ghost);
@@ -114,6 +114,7 @@ public class PixelConveyorCombiner : MonoBehaviour, IPixelSocketDevice
             for (int s = -1; s <= 1; s += 2)
                 k.Box("End Post", transform, new Vector3(s * (half + t * 0.5f), h * 0.5f, z), new Vector3(t * 1.2f, h, t * 0.6f), steel, default, false, 0.8f, 0.6f);
         }
+        PixelDeviceModels.Dress(clicker, gameObject, "ConveyorCombiner", ghost, 0.35f, null, Vector3.one * (unit / 0.5f));   // (the Blender model on top of these parts)
         if (ghost) return;
         // The two inlets are fitted Husk Intake sockets (bare: the box's lip is the fitting), facing out to the side where the feeding belt ends.
         sockets = new PixelSocket[2];

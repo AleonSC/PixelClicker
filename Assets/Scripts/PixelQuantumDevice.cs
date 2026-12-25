@@ -468,5 +468,6 @@ public class PixelQuantumDevice : PixelPlacedDevice, IPixelSocketDevice, IPixelH
         for (int sx = -1; sx <= 1; sx += 2)
             for (int sz = -1; sz <= 1; sz += 2)
                 Part("Post", new Vector3(sx * o, H * 0.65f, sz * o), new Vector3(wall * 1.7f, H * 1.3f, wall * 1.7f), rimColor);
+        PixelDeviceModels.Dress(clicker, root, "QuantumOrganizer", isPreview, previewOpacity, null, new Vector3(D / 2.4f, H / 0.5f, D / 2.4f));
     }
 }

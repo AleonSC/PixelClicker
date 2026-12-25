@@ -209,5 +209,6 @@ public class PixelLightningRod : PixelPlacedDevice
             Vector3 from = new Vector3(0f, H - 0.24f, 0f) + outward * r * 1.9f;
             k.Strut("Crown Spike", t, from, from + (outward * 0.35f + Vector3.up).normalized * 0.22f, 0.011f, steel, 0.95f, 0.85f);
         }
+        PixelDeviceModels.Dress(clicker, root, "LightningRod", isPreview, previewOpacity, null, new Vector3(d.bodyDiameter / 0.12f, d.bodyHeight / 2.5f, d.bodyDiameter / 0.12f));
     }
 }

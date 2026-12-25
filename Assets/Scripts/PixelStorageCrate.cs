@@ -432,5 +432,6 @@ public class PixelStorageCrate : PixelPlacedDevice, IPixelSocketDevice, IPixelHu
         Part("Rim S", new Vector3(0f, H + 0.012f, -oz), new Vector3(W + t * 2f, 0.025f, t * 1.4f), trim);
         Part("Rim E", new Vector3(ox, H + 0.012f, 0f), new Vector3(t * 1.4f, 0.025f, Dp), trim);
         Part("Rim W", new Vector3(-ox, H + 0.012f, 0f), new Vector3(t * 1.4f, 0.025f, Dp), trim);
+        PixelDeviceModels.Dress(clicker, root, "StorageCrate", isPreview, previewOpacity, null, new Vector3(W / 2.5f, H / 0.3f, W / 2.5f));
     }
 }

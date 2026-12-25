@@ -126,6 +126,9 @@ public partial class PixelConsumables
         else if (kind == DeviceKind.Gauntlet) BuildGauntletItemModel(root, main, dark, bright);
         else if (kind == DeviceKind.BaitBucket) BuildBaitBucketItemModel(root, main, dark, bright);
         else BuildDumbbellItemModel(root, main, dark, bright);
+        // The Blender model on top: "Item" + the kind; the bucket is the one from the world, smaller; the bone does for any item without its own.
+        if (kind == DeviceKind.BaitBucket) PixelDeviceModels.Dress(clicker, root, "BaitBucket", false, 1f, null, Vector3.one * 0.5f);
+        else PixelDeviceModels.Dress(clicker, root, PixelDeviceModels.Exists("Item" + kind) ? "Item" + kind : "ItemPetTreat", false, 1f);
         return root;
     }
 

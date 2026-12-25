@@ -79,8 +79,8 @@ public class PixelDeliveryCrate : MonoBehaviour, IPixelSocketDevice, IPixelHuskF
         k.Box("Floor", t, new Vector3(0f, 0.15f * u, 0f), new Vector3(width, 0.08f * u, depth), Wood, default, true, 0f, 0.35f);
         for (int s = -1; s <= 1; s += 2)
         {
-            Wall(k, t, new Vector3(0f, 0f, s * (depth - wall) * 0.5f), new Vector3(width, 0f, wall));
-            Wall(k, t, new Vector3(s * (width - wall) * 0.5f, 0f, 0f), new Vector3(wall, 0f, depth));
+            Wall(k, t, "Plank", new Vector3(0f, 0f, s * (depth - wall) * 0.5f), new Vector3(width, 0f, wall));
+            Wall(k, t, "Plank Side", new Vector3(s * (width - wall) * 0.5f, 0f, 0f), new Vector3(wall, 0f, depth));
         }
         for (int a = -1; a <= 1; a += 2)
             for (int b = -1; b <= 1; b += 2)
@@ -88,7 +88,7 @@ public class PixelDeliveryCrate : MonoBehaviour, IPixelSocketDevice, IPixelHuskF
         for (int s = -1; s <= 1; s += 2)
         {
             k.Box("Rim", t, new Vector3(0f, height + 0.12f * u, s * (depth - wall) * 0.5f), new Vector3(width + 0.04f * u, 0.07f * u, wall + 0.04f * u), vendorColor, default, false, 0.2f, 0.5f);
-            k.Box("Rim", t, new Vector3(s * (width - wall) * 0.5f, height + 0.12f * u, 0f), new Vector3(wall + 0.04f * u, 0.07f * u, depth + 0.04f * u), vendorColor, default, false, 0.2f, 0.5f);
+            k.Box("Rim Side", t, new Vector3(s * (width - wall) * 0.5f, height + 0.12f * u, 0f), new Vector3(wall + 0.04f * u, 0.07f * u, depth + 0.04f * u), vendorColor, default, false, 0.2f, 0.5f);
         }
 
         // One section per husk type: a divider between sections, a tab in the type's colour on the front rim, a fill block that rises as it fills.
@@ -103,6 +103,7 @@ public class PixelDeliveryCrate : MonoBehaviour, IPixelSocketDevice, IPixelHuskF
             fills.Add(fill.transform);
         }
 
+        PixelDeviceModels.Dress(clicker, gameObject, "DeliveryCrate", false, 1f, vendorColor, Vector3.one * (u / 0.5f));   // (the Blender model on top of these parts)
         foreach (Collider c in GetComponentsInChildren<Collider>()) body.Add(c);
         sockets = new[] { new PixelSocket("in", new Vector3(0f, 0.45f * u, depth * 0.5f + 0.35f * u), Vector3.forward, PixelSocketFlow.Intake) };
         PixelCouplings.Register(this);
@@ -111,14 +112,14 @@ public class PixelDeliveryCrate : MonoBehaviour, IPixelSocketDevice, IPixelHuskF
     }
 
     /// <summary>A slatted wall: three planks with gaps, the full height (a collider on each).</summary>
-    private void Wall(PixelFactoryKit k, Transform t, Vector3 centre, Vector3 size)
+    private void Wall(PixelFactoryKit k, Transform t, string part, Vector3 centre, Vector3 size)
     {
         float plank = height / 3f;
         for (int i = 0; i < 3; i++)
         {
             Vector3 p = centre + Vector3.up * (0.2f * unit + plank * (i + 0.5f));
             Vector3 s = new Vector3(size.x, plank * 0.86f, size.z);
-            k.Box("Plank", t, p, s, i == 1 ? DarkWood : Wood, default, true, 0f, 0.35f);
+            k.Box(part, t, p, s, i == 1 ? DarkWood : Wood, default, true, 0f, 0.35f);
         }
     }
 

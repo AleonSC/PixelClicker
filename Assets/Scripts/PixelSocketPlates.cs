@@ -80,6 +80,7 @@ public class PixelSocketPlates : MonoBehaviour
         kit.Box("Coupling Plate Rim", t, new Vector3(0f, 0.045f * u, 0.2f * u), new Vector3(0.7f * u, 0.012f * u, 0.36f * u), c * 0.6f, default, false, 0.2f, 0.6f);
         if (s.flow != PixelSocketFlow.Output) Chevron(kit, t, u, -1f, c);   // into the device
         if (s.flow != PixelSocketFlow.Intake) Chevron(kit, t, u, 1f, c);    // out of it
+        PixelDeviceModels.Dress(clicker, go, "CouplingPlate", false, 1f, null, Vector3.one * (u / 0.5f));   // (the Blender model on top of these parts)
         return go;
     }
 

@@ -184,6 +184,7 @@ public class PixelFunnel : MonoBehaviour, IPixelSocketDevice, IPixelDeviceInfo
         kit.Cyl("Collar Base", transform, new Vector3(0f, OutletH * u * 0.5f, 0f), throatR * 1.2f, OutletH * u, steel);
 
         Layout();
+        PixelDeviceModels.Dress(clicker, gameObject, "Funnel", mode == Mode.Ghost, 0.35f);
     }
 
     /// <summary>A cone shell, height 1, top radius 1, bottom radius 'bottom', visible from both sides; vertex colours give the glass tint.</summary>

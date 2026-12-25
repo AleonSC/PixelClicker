@@ -91,7 +91,7 @@ public class PixelBeltJump : MonoBehaviour, IPixelSocketDevice
     private void Rebuild(float gapWorld)
     {
         PixelCoupling.RemoveAll(this);   // (its built-in couplings are children: made again below, the 'out' one at the new gap)
-        for (int i = transform.childCount - 1; i >= 0; i--) { GameObject old = transform.GetChild(i).gameObject; old.SetActive(false); Destroy(old); }
+        PixelDeviceModels.ClearParts(transform);
         glows.Clear();
         path = null;
         float u = unit;
@@ -116,6 +116,7 @@ public class PixelBeltJump : MonoBehaviour, IPixelSocketDevice
         foreach (float z in new[] { ramp - 0.1f * u, z0 + 0.1f * u })
             for (int s = -1; s <= 1; s += 2)
                 k.Box("Leg", transform, new Vector3(s * (w * 0.5f - 0.08f * u), lip * 0.5f, z), new Vector3(0.1f * u, lip, 0.1f * u), steel, default, false, 0.7f, 0.5f);
+        PixelDeviceModels.Dress(clicker, gameObject, "BeltJump", ghost, 0.35f, null, Vector3.one * (unit / 0.5f));   // (the Blender model on top of these parts)
         if (ghost) return;
         sockets = new[]
         {

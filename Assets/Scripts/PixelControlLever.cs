@@ -110,6 +110,7 @@ public class PixelControlLever : MonoBehaviour
         lever.lamp = l.GetComponent<Renderer>();
         lever.lampOnMat = k.Mat(LampOn, 0f, 0.8f, LampOn);
         lever.lampOffMat = k.Mat(LampOff, 0f, 0.8f, LampOff);
+        PixelDeviceModels.Dress(c, root, "ControlLever", ghostMode, 0.35f, null, Vector3.one * (u / 0.5f));   // (the Blender model on top of these parts)
         if (col)
         {
             // A click box round the handle too (the arm itself is thin).

@@ -76,6 +76,14 @@ public class PixelPowerBank : MonoBehaviour, IPixelDeviceInfo
 
     private static GameObject Build(PixelClicker clicker, bool ghost, bool colliders)
     {
+        GameObject root = BuildPlain(clicker, ghost, colliders);
+        PixelDeviceModels.Dress(clicker, root, "PowerBank", ghost, 0.35f);
+        return root;
+    }
+
+    /// <summary>The same out of plain parts: its colliders and moving parts (the Blender model is hung on them, PixelDeviceModels).</summary>
+    private static GameObject BuildPlain(PixelClicker clicker, bool ghost, bool colliders)
+    {
         float u = Unit(clicker);
         PixelFactoryKit k = new PixelFactoryKit(clicker, ghost);
         GameObject root = new GameObject(ghost ? "Power Bank (Preview)" : "Power Bank");

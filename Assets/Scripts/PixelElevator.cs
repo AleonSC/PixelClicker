@@ -104,7 +104,7 @@ public class PixelElevator : MonoBehaviour, IPixelSocketDevice
     private void Rebuild(float h)
     {
         PixelCoupling.RemoveAll(this);   // (its built-in couplings are children: made again below, the top one at the new height)
-        for (int i = transform.childCount - 1; i >= 0; i--) { GameObject old = transform.GetChild(i).gameObject; old.SetActive(false); Destroy(old); }
+        PixelDeviceModels.ClearParts(transform);
         pads.Clear();
         path = null;
         height = h;
@@ -126,14 +126,15 @@ public class PixelElevator : MonoBehaviour, IPixelSocketDevice
             float bar = 0.06f * u;
             k.Box("Frame", transform, new Vector3(0f, y, o), new Vector3(half * 2f, bar, bar), steel);
             k.Box("Frame", transform, new Vector3(0f, y, -o), new Vector3(half * 2f, bar, bar), steel);
-            k.Box("Frame", transform, new Vector3(o, y, 0f), new Vector3(bar, bar, half * 2f), steel);
-            k.Box("Frame", transform, new Vector3(-o, y, 0f), new Vector3(bar, bar, half * 2f), steel);
+            k.Box("Frame Side", transform, new Vector3(o, y, 0f), new Vector3(bar, bar, half * 2f), steel);
+            k.Box("Frame Side", transform, new Vector3(-o, y, 0f), new Vector3(bar, bar, half * 2f), steel);
         }
         k.Box("Header", transform, new Vector3(0f, topY, 0f), new Vector3(half * 2f, 0.08f * u, half * 2f), steel, default, false, 0.7f, 0.5f);
 
         // Lift pads that travel up the shaft (just for looks).
         int count = Mathf.Max(2, Mathf.CeilToInt(h / (2f * u)) + 1);
         for (int i = 0; i < count; i++) pads.Add(k.Box("Pad", transform, Vector3.zero, new Vector3(0.9f * u, 0.05f * u, 0.9f * u), accent, default, false, 0.3f, 0.4f).transform);
+        PixelDeviceModels.Dress(clicker, gameObject, "ConveyorElevator", ghost, 0.35f, null, Vector3.one * (unit / 0.5f));   // (the Blender model on top of these parts)
         PlacePads();
         if (ghost) return;
         BuildSockets();
