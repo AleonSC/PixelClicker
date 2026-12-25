@@ -8,10 +8,11 @@
 //     bodies are drawn as 'a bright colour on dark grey' instead (Nine does that by itself).
 //   * Build(look, rect, mesh): stacks those shapes in layers, each with its own colour gradient, all from ONE base colour (the Image's colour, or
 //     'body' for a window). So any colour code gives a button still works - the skin works out the lighter top, the darker bottom, the rim and the glow.
-//   Kinds: Window (deep gradient body, a rim running from accent A at the top left to accent B at the bottom right, outer glow + drop shadow, a tinted
-//   header band), Button (gradient with a slight hue shift, lit top rim, soft glow when its colour is vivid; hover / press / shine), Swatch (a
-//   colour chip: no hue shift, nothing outside its edge), Box (a flat card with a hairline rim), Inset (a sunken field / picture frame), Track +
-//   Bar (the two parts of a progress bar or scroll bar, round ends), Glow (only the light: put it behind something), Frame (glow + rim, hollow),
+//   Part files: PixelUISkinShapesLights.cs (light running along a window's edge, the pixel dust).
+//   Kinds: Window (deep gradient body, a rim running from accent A at the top left to accent B at the bottom right, those two corners lit up, outer glow +
+//   drop shadow, a tinted header band), Button (gradient with a slight hue shift, lit top rim, a thin gleam along the top; a vivid colour also glows, outside and along the bottom; hover / press / shine), Swatch (a
+//   colour chip: no hue shift, nothing outside its edge), Box (a flat card with a hairline rim that catches a little of both accents in its corners), Inset (a sunken field / picture frame), Track +
+//   Bar (the two parts of a progress bar or scroll bar, round ends; a vivid fill has a bright tip), Glow (only the light: put it behind something), Frame (glow + rim, hollow),
 //   Tip (a small window without a header, in the Image's own colour: tooltips, pop-ups), Line (a thin line from accent A to accent B, fading out at both ends).
 //   Many scripts still give their boxes a plain dark grey of their own: Cool turns those into the theme's slate blue, so they match without touching each one.
 //   To change how everything looks, change the numbers in the Build... methods below; then run tools/ui-preview/preview.sh to see it.
@@ -30,7 +31,7 @@ public struct SkinLook
     public Color color;
     /// <summary>Window only: the colour of its body.</summary>
     public Color body;
-    /// <summary>Window, Tip and Line: the two ends of the rim and glow / of the line.</summary>
+    /// <summary>Window, Tip, Box and Line: the two ends of the rim and glow / of the line.</summary>
     public Color accentA, accentB;
     /// <summary>Window only: height of the header band (0 = none).</summary>
     public float header;
@@ -74,7 +75,7 @@ public sealed class SkinMesh
     }
 }
 
-public static class PixelUISkinShapes
+public static partial class PixelUISkinShapes
 {
     // ---- the shared picture (texels) ----
     public const int AtlasWidth = 512, AtlasHeight = 256;
@@ -143,23 +144,28 @@ public static class PixelUISkinShapes
                 px[(s.y + y) * AtlasWidth + s.x + x].a = (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(alpha(RoundedDistance(x + 0.5f - half, y + 0.5f - half, half, CornerRadius))));
     }
 
+    /// <summary>A solid white spot of the atlas, for shapes that are not one of the four.</summary>
+    private static Vector2 SolidUV => new Vector2((FillShape.x + FillShape.size * 0.5f) / AtlasWidth, (FillShape.y + FillShape.size * 0.5f) / AtlasHeight);
+
     // ---- colour helpers ----
 
-    /// <summary>A gradient over a whole element: three colours from bottom to top, or - diagonal - from the top left corner to the bottom right one.</summary>
+    /// <summary>A gradient over a whole element: three colours from bottom to top, or from left to right, or - diagonal - from the top left corner to the bottom right one.</summary>
     private struct Gradient
     {
         public Color from, middle, to;
-        public bool diagonal;
+        public bool diagonal, across;
 
         public static Gradient Up(Color bottom, Color middle, Color top) => new Gradient { from = bottom, middle = middle, to = top };
         public static Gradient Up(Color bottom, Color top) => Up(bottom, Color.Lerp(bottom, top, 0.5f), top);
         public static Gradient Flat(Color c) => Up(c, c, c);
         public static Gradient Diagonal(Color topLeft, Color middle, Color bottomRight) => new Gradient { from = topLeft, middle = middle, to = bottomRight, diagonal = true };
 
+        public static Gradient Across(Color left, Color right) => new Gradient { from = left, middle = Color.Lerp(left, right, 0.5f), to = right, across = true };
+
         /// <summary>The colour at (tx, ty), both 0 - 1 from the bottom left.</summary>
         public Color At(float tx, float ty)
         {
-            float t = diagonal ? (tx + 1f - ty) * 0.5f : ty;
+            float t = diagonal ? (tx + 1f - ty) * 0.5f : across ? tx : ty;
             return t < 0.5f ? Color.Lerp(from, middle, t * 2f) : Color.Lerp(middle, to, t * 2f - 1f);
         }
     }
@@ -240,15 +246,20 @@ public static class PixelUISkinShapes
         }
     }
 
+    /// <summary>A window with a colour of its own (Cubie's teal, the Gauntlet's gold) lights up partly in that colour.</summary>
+    private static void OwnColor(Color body, ref Color rimA, ref Color rimB)
+    {
+        Color.RGBToHSV(body, out _, out float s, out float v);
+        float own = Mathf.InverseLerp(0.5f, 0.75f, s) * Mathf.InverseLerp(0.08f, 0.25f, v) * 0.75f;
+        rimA = Color.Lerp(rimA, Neon(body), own);
+        rimB = Color.Lerp(rimB, Neon(body), own);
+    }
+
     private static void BuildWindow(SkinLook look, Rect r, SkinMesh mesh, float scale)
     {
         float a = look.color.a, small = Mathf.Min(r.width, r.height);
         Color body = Alpha(Cool(look.body), a), rimA = look.accentA, rimB = look.accentB;
-        // A window with a colour of its own (Cubie's teal, the Gauntlet's gold) lights up partly in that colour.
-        Color.RGBToHSV(look.body, out _, out float s, out float v);
-        float own = Mathf.InverseLerp(0.5f, 0.75f, s) * Mathf.InverseLerp(0.08f, 0.25f, v) * 0.75f;
-        rimA = Color.Lerp(rimA, Neon(look.body), own);
-        rimB = Color.Lerp(rimB, Neon(look.body), own);
+        OwnColor(look.body, ref rimA, ref rimB);
         Color rimMiddle = Color.Lerp(rimA, rimB, 0.5f);
 
         float flare = look.flash * look.flash;
@@ -258,12 +269,13 @@ public static class PixelUISkinShapes
         Nine(mesh, FillShape, r, scale, true, Gradient.Up(Shade(body, 0.72f, 0.04f), body, Shade(body, 1.35f, 0f)));
         if (look.header > 1f && look.header < r.height - 4f)
         {
-            TopBand(mesh, r, look.header, scale, Alpha(rimMiddle, 0f), Alpha(rimA, 0.17f * a), Alpha(rimB, 0.17f * a));
+            TopBand(mesh, r, look.header, scale, Alpha(rimMiddle, 0f), Alpha(rimA, 0.22f * a), Alpha(rimB, 0.22f * a));
             if (look.headerLine) AccentLine(mesh, new Rect(r.x + 24f, r.yMax - look.header - 1f, r.width - 48f, 2f), rimA, rimB, 0.7f * a);
         }
         float inner = (0.13f + 0.25f * flare) * a;
         Nine(mesh, InnerShape, r, scale, false, Gradient.Diagonal(Alpha(rimA, inner), Alpha(rimMiddle, inner * 0.5f), Alpha(rimB, inner)));
         Nine(mesh, RimShape, r, scale, false, Gradient.Diagonal(Alpha(Color.Lerp(rimA, Color.white, 0.15f + 0.5f * flare), a), Alpha(rimMiddle, (0.42f + 0.5f * flare) * a), Alpha(rimB, 0.95f * a)));
+        Corners(mesh, r, scale, rimA, rimB, 0.85f * a);
     }
 
     private static void BuildButton(SkinLook look, Rect r, SkinMesh mesh)
@@ -278,6 +290,9 @@ public static class PixelUISkinShapes
         float lift = 1f + 0.14f * h;
         Nine(mesh, FillShape, r, ButtonScale, true, Gradient.Up(Shade(c, 0.7f * lift, 0.05f), Shade(c, 0.98f * lift, 0f), Shade(c, 1.3f * lift, -0.05f)));
         Nine(mesh, InnerShape, r, ButtonScale, false, Gradient.Up(Alpha(neon, 0f), Alpha(neon, 0f), Alpha(Color.Lerp(neon, Color.white, 0.4f), (0.2f + 0.2f * h) * a)));   // light caught under the top edge
+        if (vivid > 0.02f) Nine(mesh, InnerShape, r, ButtonScale, false, Gradient.Up(Alpha(neon, (0.55f + 0.25f * h) * vivid * a), Alpha(neon, 0f), Alpha(neon, 0f)));   // a vivid one is lit from below too
+        float gleam = Mathf.Min(ButtonScale * CornerRadius, r.height * 0.5f);
+        AccentLine(mesh, new Rect(r.x + gleam, r.yMax - 3.4f, r.width - 2f * gleam, 1.6f), Color.white, Color.white, (0.26f + 0.24f * vivid + 0.3f * h) * a);
         if (look.shine > 0f && look.shine < 1f) Shine(mesh, r, look.shine, a);
         Color rim = Color.Lerp(neon, Color.white, 0.25f);
         Nine(mesh, RimShape, r, ButtonScale, false, Gradient.Up(Alpha(neon, (0.22f + 0.6f * h) * a), Alpha(neon, (0.34f + 0.6f * h) * a), Alpha(rim, (0.62f + 0.38f * h) * a)));
@@ -301,7 +316,8 @@ public static class PixelUISkinShapes
         float shown = Mathf.InverseLerp(0f, 0.2f, c.a);   // (a barely visible box keeps a barely visible rim)
         Nine(mesh, FillShape, r, BoxScale, true, Gradient.Up(Shade(c, 0.85f, 0.03f), c, Shade(c, 1.16f, 0f)));
         Color rim = Color.Lerp(Neon(c), Color.white, 0.35f);
-        Nine(mesh, RimShape, r, BoxScale, false, Gradient.Up(Alpha(rim, 0.08f * shown), Alpha(rim, 0.13f * shown), Alpha(rim, 0.34f * shown)));
+        float tint = 0.6f * (1f - Vivid(c));   // (a clearly coloured box keeps a rim in its own colour)
+        Nine(mesh, RimShape, r, BoxScale, false, Gradient.Diagonal(Alpha(Color.Lerp(rim, look.accentA, tint), 0.5f * shown), Alpha(rim, 0.13f * shown), Alpha(Color.Lerp(rim, look.accentB, tint), 0.42f * shown)));
     }
 
     /// <summary>Sunken: darker under its top edge, a faint light along the bottom. Track = the same with round ends.</summary>
@@ -315,7 +331,7 @@ public static class PixelUISkinShapes
         Nine(mesh, RimShape, r, scale, false, Gradient.Up(Alpha(rim, 0.3f * shown), Alpha(rim, 0.13f * shown), Alpha(rim, 0.09f * shown)));
     }
 
-    /// <summary>The filled part of a progress bar (or a scroll bar's handle): round ends, a lit top, and a glow in its own colour when that is vivid.</summary>
+    /// <summary>The filled part of a progress bar (or a scroll bar's handle): round ends, a lit top, and - when its colour is vivid - a glow and a bright tip.</summary>
     private static void BuildBar(SkinLook look, Rect r, SkinMesh mesh)
     {
         Color c = look.color, neon = Neon(c);
@@ -323,6 +339,12 @@ public static class PixelUISkinShapes
         if (glow > 0.02f) Outer(mesh, r, Mathf.Min(12f, r.height), 0f, Gradient.Flat(Alpha(neon, glow)));
         Nine(mesh, FillShape, r, 100f, true, Gradient.Up(Shade(c, 0.78f, 0.05f), Shade(c, 1.02f, 0f), Shade(c, 1.35f, -0.04f)));
         Nine(mesh, RimShape, r, 100f, false, Gradient.Up(Alpha(neon, 0.15f * c.a), Alpha(Color.Lerp(neon, Color.white, 0.4f), 0.6f * c.a)));
+        if (glow <= 0.02f || r.height < 7f || r.width < r.height) return;   // (a dull, very thin or upright one, such as a scroll bar's handle: no tip)
+        float strength = glow / 0.4f * Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(16f, 30f, r.height)), tip = Mathf.Min(r.width, Mathf.Max(r.height * 4f, 50f));   // (softer on a tall bar: those carry a text)
+        Color light = Color.Lerp(neon, Color.white, 0.6f);
+        for (int i = 0; i < 3; i++, tip = Mathf.Max(r.height, tip * 0.55f))   // (three laid over each other: the light swells towards the tip instead of starting with an edge)
+            Nine(mesh, FillShape, new Rect(r.xMax - tip, r.y, tip, r.height), 100f, true, Gradient.Across(Alpha(light, 0f), Alpha(light, 0.32f * strength)));
+        Outer(mesh, new Rect(r.xMax - r.height, r.y, r.height, r.height), Mathf.Min(16f, r.height * 1.2f), 0f, Gradient.Flat(Alpha(Color.Lerp(neon, Color.white, 0.3f), 0.5f * strength)));
     }
 
     /// <summary>A hollow frame round something (PixelHighlight's pulsing gold frame).</summary>
@@ -397,7 +419,7 @@ public static class PixelUISkinShapes
     /// <summary>A line from colour 'a' to colour 'b' that fades out over its first and last sixth.</summary>
     private static void AccentLine(SkinMesh mesh, Rect r, Color a, Color b, float strength)
     {
-        Vector2 uv = new Vector2((FillShape.x + FillShape.size * 0.5f) / AtlasWidth, (FillShape.y + FillShape.size * 0.5f) / AtlasHeight);
+        Vector2 uv = SolidUV;
         int before = -1;
         for (int i = 0; i < 4; i++)
         {
@@ -416,7 +438,7 @@ public static class PixelUISkinShapes
         float half = Mathf.Clamp(r.width * 0.1f, 8f, 34f), slant = r.height * 0.35f, inset = 1.5f;
         float at = Mathf.Lerp(r.xMin - half - slant, r.xMax + half, t), lo = r.xMin + 4f, hi = r.xMax - 4f;
         Color light = new Color(1f, 1f, 1f, 0.32f * Mathf.Sin(t * Mathf.PI) * alpha), none = new Color(1f, 1f, 1f, 0f);
-        Vector2 uv = new Vector2((FillShape.x + FillShape.size * 0.5f) / AtlasWidth, (FillShape.y + FillShape.size * 0.5f) / AtlasHeight);   // (a solid white spot of the atlas)
+        Vector2 uv = SolidUV;
         int[] b = shineIds;
         for (int i = 0; i < 3; i++)
         {

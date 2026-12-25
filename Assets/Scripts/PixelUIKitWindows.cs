@@ -158,6 +158,7 @@ public static partial class PixelUIKit
     {
         PixelUISkin skin = w.Root.GetComponent<PixelUISkin>();
         if (skin != null) skin.SetHeader(string.IsNullOrEmpty(w.Title.text) ? 0f : w.HeaderHeight, true);
+        AddWindowLights(w.Root.GetComponent<Image>());
         w.Title.characterSpacing = 4f;
         w.Title.enableVertexGradient = true;   // (multiplies the title's own colour, so a coloured title keeps it)
         Color low = new Color(0.72f, 0.84f, 1f, 1f);

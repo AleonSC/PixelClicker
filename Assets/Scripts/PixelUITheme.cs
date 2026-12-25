@@ -11,7 +11,7 @@
 //   PixelUIKit.StyleWindow(image, WindowShade) / CreateWindow without a colour), title colour, text / dim text colour (WindowColor... statics,
 //   read when a window is built) and the highlight frame colour (PixelHighlight). Live: buttons, window backgrounds, titles. On rebuild: body text.
 //   Also the two ACCENT colours (the rim and glow of every window run from one to the other; PixelUISkin) and the Effects switches (button glow / sweep /
-//   ring, the flare of an opening window). A scene that still holds the old grey default colours gets the new ones once (UpgradeColors); colours
+//   ring, the flare of an opening window, the lights round its rim and the pixels in its title bar). A scene that still holds the old grey default colours gets the new ones once (UpgradeColors); colours
 //   changed by hand stay.
 // ---------------------------------------------------
 using UnityEngine;
@@ -64,6 +64,12 @@ public class PixelUITheme : MonoBehaviour
     [SerializeField] private bool buttonRing = true;
     [Tooltip("How strongly a window's rim and glow flare up as it opens (0 = not at all).")]
     [Range(0f, 1f)] [SerializeField] private float windowFlash = 0.8f;
+    [Tooltip("How bright the two lights are that run round the rim of an open window (0 = none).")]
+    [Range(0f, 1f)] [SerializeField] private float windowLight = 0.9f;
+    [Tooltip("Seconds those lights take for one lap.")]
+    [Range(2f, 40f)] [SerializeField] private float windowLightSeconds = 11f;
+    [Tooltip("How bright the little pixels twinkling in a window's title bar are (0 = none).")]
+    [Range(0f, 1f)] [SerializeField] private float titlePixels = 0.8f;
 
     [Header("Text")]
     [Tooltip("Window titles (live).")]
@@ -96,6 +102,10 @@ public class PixelUITheme : MonoBehaviour
     public static bool ButtonShine => instance == null || instance.buttonShine;
     public static bool ButtonRing => instance == null || instance.buttonRing;
     public static float WindowFlash => instance != null ? instance.windowFlash : 0.8f;
+
+    public static float WindowLight => instance != null ? instance.windowLight : 0.9f;
+    public static float WindowLightSeconds => instance != null ? Mathf.Max(1f, instance.windowLightSeconds) : 11f;
+    public static float TitlePixels => instance != null ? instance.titlePixels : 0.8f;
 
     private static PixelUITheme instance;
     // The same values as the fields above, used before the component exists (or if it is missing).

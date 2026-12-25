@@ -100,8 +100,10 @@ def button(s, x, y, w, h, role, size=26, **k):
     text(s, x, y, w, h, size)
 
 
-def window(title, x, y, w, h, color="window", header=90, size=48, flash=0, close=70, line=True):
+def window(title, x, y, w, h, color="window", header=90, size=48, flash=0, close=70, line=True, lap=.1):
     skin("Window", x, y, w, h, color, header=0 if OLD else header, line=1, flash=flash)
+    if not OLD:
+        skin("Lights", x, y, w, h, color, header=header, hover=lap, pulse=.9, shine=.8)
     text(title, x, y, w, header, size, spacing=0 if OLD else 0.04, gradient=None if OLD else ((1, 1, 1), (.72, .84, 1)))
     button("X", x + w - close - 14 * close / 70, y + 12 * close / 70, close, close, "neutral", close * .4)
     if line and OLD:
@@ -151,7 +153,7 @@ def scene():
 
     # the Skills-like window on the right, opening (flash)
     x, y, w, h = 1110, 150, 750, 560
-    window("SKILLS", x, y, w, h, flash=0)
+    window("SKILLS", x, y, w, h, flash=0, lap=.3)
     text("Training: Mining  Lv 12", x + 30, y + 104, 500, 50, 30, align="l")
     bar(x + 30, y + 160, w - 60, 26, .64, (.3, .8, .45) if OLD else (.16, .85, .55))
     for i, (n, l, c, t) in enumerate([("Mining", "Lv 12", (.95, .6, .2), .64), ("Foraging", "Lv 7", (.35, .85, .4), .3), ("Fishing", "Lv 4", (.25, .65, 1), .8), ("Mastery", "Lv 2", (.8, .4, 1), .12)]):
@@ -171,7 +173,7 @@ def scene():
 
     # a small tool window, a dialog, a tooltip, HUD buttons
     x, y = 1110, 750
-    window("POCKET", x, y, 340, 180, "tool", 56, 30, close=44, line=False)
+    window("POCKET", x, y, 340, 180, "tool", 56, 30, close=44, line=False, lap=.62)
     for i in range(4):
         skin("Inset", x + 22 + i * 76, y + 76, 68, 68, "track")
         ball(x + 56 + i * 76, y + 110, 24, cols[i * 2])
@@ -284,7 +286,7 @@ def background():
 background()
 scene()
 if not OLD:
-    lines = [" ".join(str(v) for v in (i[1], i[2], H - i[3] - i[5], i[4], i[5], *((1, 1, 1, i[6][3]) if i[1] == "Window" else i[6]), *i[6], *A, 1, *B, 1, *i[7:])) for i in items if i[0] == "skin"]
+    lines = [" ".join(str(v) for v in (i[1], i[2], H - i[3] - i[5], i[4], i[5], *((1, 1, 1, i[6][3]) if i[1] in ("Window", "Lights") else i[6]), *i[6], *A, 1, *B, 1, *i[7:])) for i in items if i[0] == "skin"]
     atlas_file = os.path.join(HERE, ".cache", "atlas.bin")
     out = subprocess.run(["dotnet", os.path.join(HERE, ".cache/out/UiPreview.dll"), atlas_file], input="\n".join(lines), capture_output=True, text=True, check=True).stdout.split("\n")
     raw = np.fromfile(atlas_file, np.uint8).reshape(256, 512, 2) / 255.0

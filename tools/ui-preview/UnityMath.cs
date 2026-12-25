@@ -11,6 +11,7 @@ namespace UnityEngine
         public static float Sqrt(float a) => (float)Math.Sqrt(a);
         public static float Pow(float a, float b) => (float)Math.Pow(a, b);
         public static float Sin(float a) => (float)Math.Sin(a);
+        public static float Cos(float a) => (float)Math.Cos(a);
         public static float Floor(float a) => (float)Math.Floor(a);
         public static int RoundToInt(float a) => (int)Math.Round(a);
         public static float Clamp(float v, float lo, float hi) => v < lo ? lo : v > hi ? hi : v;

@@ -15,5 +15,6 @@
     <Compile Include="Program.cs" />
     <Compile Include="UnityMath.cs" />
     <Compile Include="../../Assets/Scripts/PixelUISkinShapes.cs" />
+    <Compile Include="../../Assets/Scripts/PixelUISkinShapesLights.cs" />
   </ItemGroup>
 </Project>

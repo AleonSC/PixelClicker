@@ -335,6 +335,13 @@ public static partial class PixelUIKit
         PixelUISkin.Apply(image, SkinKind.Window).Body = body;
     }
 
+    /// <summary>The moving lights of a window (running round its rim, twinkling in its title bar). CreateWindow does it; call it for a big window built by hand after StyleWindow.</summary>
+    public static void AddWindowLights(Image window)
+    {
+        PixelUISkin skin = window != null ? window.GetComponent<PixelUISkin>() : null;
+        if (skin != null) skin.AddLights();
+    }
+
     /// <summary>Re-applies the window colour to every window that has been built (after the UI colour changed).</summary>
     public static void RefreshWindows()
     {
@@ -344,6 +351,7 @@ public static partial class PixelUIKit
             WindowEntry e = windowImages[i];
             if (e.themed) { e.color = PixelUITheme.ColorOf(e.shade); windowImages[i] = e; }   // (the theme colour may have changed)
             ApplyWindow(e.image, e.color);
+            foreach (PixelUISkin part in e.image.GetComponentsInChildren<PixelUISkin>()) part.Redraw();   // (its cards and lines take the accent colours too)
         }
     }
 

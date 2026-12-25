@@ -436,6 +436,8 @@ public partial class PixelUI : MonoBehaviour
     private int inventoryTab; // 0 = Currency, 1 = Consumables, 2 = Materials
     private Button compactButton;
     private GameObject closeButtonObject;
+    private GameObject titleLine;   // the accent line under the title
+    private PixelUISkin boxSkin;
     private readonly System.Collections.Generic.List<GameObject> tabObjects = new System.Collections.Generic.List<GameObject>();
 
     [Header("Compact (pinned) Inventory")]
@@ -773,7 +775,8 @@ public partial class PixelUI : MonoBehaviour
         boxRect.anchoredPosition = new Vector2(sx * hud.SideShownInset, sy * hud.WindowOffset); // the same gap from the black margin as the docked button keeps
         titleLabel = windowParts.Title;
         closeButtonObject = windowParts.Close.gameObject;
-        PixelMenuFx.AddWindowLine(boxObject.transform, headerHeight - 4f, panelPadding);
+        titleLine = PixelMenuFx.AddWindowLine(boxObject.transform, headerHeight - 4f, panelPadding);
+        boxSkin = boxObject.GetComponent<PixelUISkin>();
 
         BuildInventoryTabs(anchor);
         BuildCompactToggle();

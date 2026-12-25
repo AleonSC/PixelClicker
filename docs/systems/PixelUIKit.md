@@ -12,6 +12,7 @@ Shared static helpers for code-built UI: `EnsureEventSystem`, `CreateCanvas`, `C
 | Call | For |
 |---|---|
 | `StyleWindow(image, shade or colour)` | a window (CreateWindow does it; it also adds the tinted header band + accent line) |
+| `AddWindowLights(image)` | the lights running round a window's rim + the pixels twinkling in its title bar (`PixelWindowLights`); CreateWindow does it, call it only for a big window built by hand. Not for HUD pieces: `PixelUISkin.ShowLights(false)` while one stays on screen (the pinned Inventory) |
 | `StyleTip(image)` | a tooltip or pop-up, in the image's own colour |
 | `StyleBox(image)` / `StyleBox(image, true)` | a card or list row / a sunken field, slot or picture frame |
 | `StyleButton(image)` | a button (CreateButton does it) |
@@ -19,7 +20,7 @@ Shared static helpers for code-built UI: `EnsureEventSystem`, `CreateCanvas`, `C
 | `StyleProgress(track, fill)` | a progress bar's trough and fill (round ends, the fill glows) |
 | `StyleGlow` / `StyleFrame` / `StyleLine` | only light / a hollow glowing frame / a thin accent line |
 
-- Change how a kind looks: the `Build...` methods in `PixelUISkinShapes.cs`, then `tools/ui-preview/preview.sh` draws a before / after picture without Unity.
+- Change how a kind looks: the `Build...` methods in `PixelUISkinShapes.cs` (moving lights: `PixelUISkinShapesLights.cs`), then `tools/ui-preview/preview.sh` draws a before / after picture without Unity.
 - Dark plain greys are drawn as the theme's slate blue (`Cool`), so scripts with a grey of their own still match.
 - An Image that is also a Mask: only a box or swatch (a button's glow would become part of the mask).
 - `PixelButtonPulse` (on every button and drop-down) drives the hover glow, light sweep and click ring; `PixelPop` the flare of an opening window.
@@ -39,7 +40,7 @@ Settings > Interface > 'Custom UI button colour' (tick box + eyedropper, PixelUI
 - Button roles (above).
 - Window backgrounds: `windowColor` (big windows, dialogs, the pause menu screens) and `toolWindowColor` (View, Pocket, Next up). Use `PixelUIKit.CreateWindow(...)` WITHOUT a colour, or `StyleWindow(image, WindowShade.Window / ToolWindow)` - they follow the theme live. A plain colour only for a window with a look of its own (the leather Collection Log, Cubie's teal, the inventory's see-through box, the Dev Hub's dev palette).
 - Text: `titleColor` (every CreateWindow title, live), `textColor` and `dimTextColor` (`PixelUITheme.TextColor` / `DimTextColor`, read when a window is built - a change shows after a restart). Windows read them instead of their own textColor fields.
-- `accentColor` / `accentColor2`: every window's rim and glow run from the first (top left) to the second (bottom right). `Effects`: button hover glow / light sweep / click ring, the flare of an opening window.
+- `accentColor` / `accentColor2`: every window's rim and glow run from the first (top left) to the second (bottom right). `Effects`: button hover glow / light sweep / click ring, the flare of an opening window, the lights round its rim (brightness, seconds per lap) and the title bar's pixels.
 - `highlightColor`: PixelHighlight's pulsing frame.
 - Window SIZES (header heights, title / X sizes) stay constants at the top of PixelUIKitWindows.cs (layout is built once).
 - The player's own colours (Settings > Interface > Custom UI colour / Custom UI button colour) still tint on top of the theme.

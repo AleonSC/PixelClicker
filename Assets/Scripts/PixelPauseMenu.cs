@@ -1036,6 +1036,7 @@ public partial class PixelPauseMenu : MonoBehaviour
         mainPanel = panel;
         panel.transform.SetParent(menuRoot.transform, false);
         PixelUIKit.StyleWindow(panel.GetComponent<Image>(), WindowShade.Window);   // (the theme window colour, live)
+        PixelUIKit.AddWindowLights(panel.GetComponent<Image>());
         RectTransform panelRect = panel.GetComponent<RectTransform>();
         panelRect.anchorMin = panelRect.anchorMax = panelRect.pivot = new Vector2(0.5f, 0.5f);
         panelRect.sizeDelta = panelSize;

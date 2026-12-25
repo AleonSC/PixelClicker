@@ -1,5 +1,6 @@
 // Reads one skinned element per line from standard input, builds it with the game's PixelUISkinShapes and prints its triangles (for render.py).
 // Line: kind x y w h  color(4) body(4) accentA(4) accentB(4)  header headerLine flash hover pulse shine        (all numbers, colours 0 - 1; y up)
+// Kind 'Lights' = a window's moving lights (PixelWindowLights): flash = boost, hover = lap, pulse = strength of the lights, shine = of the pixels.
 // The shared picture goes to the file named by the first argument. Output per element: 'M <vertices> <triangle corners>' + the vertices + the corners.
 using System;
 using System.Globalization;
@@ -26,12 +27,14 @@ public static class Program
             if (p.Length == 0) continue;
             float F(int i) => float.Parse(p[i], inv);
             Color C(int i) => new Color(F(i), F(i + 1), F(i + 2), F(i + 3));
-            SkinLook look = new SkinLook
+            Rect r = new Rect(F(1), F(2), F(3), F(4));
+            if (p[0] == "Lights")
+                PixelUISkinShapes.BuildLights(new SkinLights { body = C(9), alpha = F(8), accentA = C(13), accentB = C(17), header = F(21), boost = F(23), lap = F(24), time = F(24) * 11f, light = F(25), pixels = F(26) }, r, mesh);
+            else PixelUISkinShapes.Build(new SkinLook
             {
                 kind = (SkinKind)Enum.Parse(typeof(SkinKind), p[0]), color = C(5), body = C(9), accentA = C(13), accentB = C(17),
                 header = F(21), headerLine = F(22) > 0.5f, flash = F(23), hover = F(24), pulse = F(25), shine = F(26),
-            };
-            PixelUISkinShapes.Build(look, new Rect(F(1), F(2), F(3), F(4)), mesh);
+            }, r, mesh);
             o.Append("M ").Append(mesh.positions.Count).Append(' ').Append(mesh.triangles.Count).Append('\n');
             for (int i = 0; i < mesh.positions.Count; i++)
             {

@@ -121,9 +121,9 @@ public static class PixelMenuFx
     }
 
     /// <summary>The same sliding light line under a window's title, stretched across the window ('y' = distance from the window's top edge, 'margin' = space at both ends).</summary>
-    public static void AddWindowLine(Transform window, float y, float margin = 24f)
+    public static GameObject AddWindowLine(Transform window, float y, float margin = 24f)
     {
-        if (window == null) return;
+        if (window == null) return null;
         GameObject line = new GameObject("Fancy Title Line", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(PixelMenuTitleLine));
         line.transform.SetParent(window, false);
         Image im = line.GetComponent<Image>();
@@ -136,6 +136,7 @@ public static class PixelMenuFx
         r.anchorMin = new Vector2(0f, 1f); r.anchorMax = new Vector2(1f, 1f); r.pivot = new Vector2(0.5f, 1f);
         r.sizeDelta = new Vector2(-2f * margin, 3f);
         r.anchoredPosition = new Vector2(0f, -y);
+        return line;
     }
 
     /// <summary>A sliding light segment under the title.</summary>

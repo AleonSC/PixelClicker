@@ -385,11 +385,13 @@ public partial class PixelUI
         return currencyHeaders[index];
     }
 
-    /// <summary>Hides / shows the parts the simplified Inventory drops (title, X, tabs, category list) and tints the toggle.</summary>
+    /// <summary>Hides / shows the parts the simplified Inventory drops (title and its line, X, tabs, category list, the window's moving lights) and tints the toggle.</summary>
     private void ApplyCompactLook(bool compact)
     {
         if (titleLabel != null && titleLabel.gameObject.activeSelf == compact) titleLabel.gameObject.SetActive(!compact);
         if (closeButtonObject != null && closeButtonObject.activeSelf == compact) closeButtonObject.SetActive(!compact);
+        if (titleLine != null && titleLine.activeSelf == compact) titleLine.SetActive(!compact);
+        if (boxSkin != null && boxSkin.IsWindow) { boxSkin.SetHeader(compact ? 0f : headerHeight - 4f, false); boxSkin.ShowLights(!compact); }   // (no title bar to tint, and nothing moving beside the game)
         foreach (GameObject tab in tabObjects) if (tab != null && tab.activeSelf == compact) tab.SetActive(!compact);
         if (compact) SetCategoryRowActive(false);
         if (compactSwitch != null)

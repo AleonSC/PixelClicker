@@ -1,6 +1,6 @@
 # UI preview
 
-Draws a picture of the game's UI look without Unity. It runs the game's own drawing maths (`Assets/Scripts/PixelUISkinShapes.cs`) on a mock-up
+Draws a picture of the game's UI look without Unity. It runs the game's own drawing maths (`Assets/Scripts/PixelUISkinShapes.cs` + `PixelUISkinShapesLights.cs`) on a mock-up
 of a few windows and paints the result the way a Linear colour space project blends it.
 
 ```bash
