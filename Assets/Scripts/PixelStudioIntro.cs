@@ -1,7 +1,7 @@
 // ---- System notes ----
 // PixelStudioIntro.cs
 //   The GALACTIC ARCADE studio intro (design agreed in the Design Discussion chat). Plays ONCE per launch, before the title screen's launch intro
-//   (PixelTitleIntro.IntroRoutine starts with `yield return PixelStudioIntro.PlayAtLaunch()`), ~11 s; any key / click / Esc skips to the fade.
+//   (PixelTitleIntro.IntroRoutine starts with `yield return PixelStudioIntro.PlayAtLaunch()`), ~13 s; any key / click / Esc skips to the fade.
 //   Settings > Display > 'Studio intro' turns it off (PixelPrefs PixelClicker.Setting.StudioIntro, on this machine). Dev Hub > Events > 'Studio intro'
 //   replays it (PixelStudioIntro.Replay) over whatever is on screen.
 //   Everything is built in code when it starts and DESTROYED when it ends (objects, meshes, textures, materials, render textures: the 'owned' list):
@@ -17,12 +17,13 @@
 //   3 'GAME OVER' blinks over it with an RGB split, a score line, a blinking 'INSERT COIN', scanlines, a CRT vignette and glass glare; the screen's
 //     light flickers with it (studio_gameover jingle).
 //   4 the cabinet camera pulls back: the galaxy was on the screen of an arcade cabinet floating in space (its own starfield, nebulae and tumbling
-//     pixel cubes; studio_hum loop): side art, neon bezel frame, speaker grilles, a marquee reading studioName ringed by chasing bulbs, a two-player
-//     control panel, a coin door with two lit slots, a kick plate. A little green cube ALIEN stands at it, slumped (head down, antennae drooping).
-//   5 he perks up, turns round to the camera, winks and smiles, and turns back (alienSeconds);
-//   6 he drops a spinning coin in the slot (studio_coin, the slot flashes, 'CREDIT 01' + 'PRESS START'), presses 1P START (studio_start, the screen
-//     flashes white, 'GET READY') and hops for joy (coinSeconds);
-//   7 the camera rises to the marquee while the bulbs chase fast and 'presents' fades in (presentsSeconds); then fade to black and the title intro.
+//     blocks from the game; studio_hum loop). A little green cube ALIEN stands by it, slumped (head down, antennae drooping, eyes half shut);
+//   5 he perks up (antennae spring up), turns to the camera, waves and winks (alienSeconds);
+//   6 he fishes out a coin, flips it, flicks it into the slot (studio_coin, the slot flashes, 'CREDIT 01' + 'PRESS START'), crouches, jumps and slaps
+//     1P START (studio_start, the screen flashes white, 'GET READY') and cheers (coinSeconds);
+//   7 the camera rises to the marquee while he waves, the bulbs chase fast and 'presents' fades in (presentsSeconds); then fade to black and the title intro.
+//   THE CABINET, THE ALIEN, THE COIN AND THE PERFORMANCE ARE MADE IN BLENDER (tools/intro-models -> Resources/IntroModels, loaded by
+//   PixelIntroModel.cs). Poses, gestures and camera moves of scenes 4-7 are changed there; the lengths here stretch them.
 //   All music waits while it plays (PixelAudio checks HoldsMusic: playing, or still due this launch with a 12 s time-out; the title screen calls
 //   SkipThisLaunch when its launch intro won't run).
 //   At launch it first waits on black until frames come smoothly (maxSettleTime), and the timeline moves at most maxFrameStep per frame, so loading
@@ -60,9 +61,9 @@ public class PixelStudioIntro : MonoBehaviour
     [SerializeField, Min(0.1f), Tooltip("The fast pull-back from Earth to the whole galaxy.")] private float zoomSeconds = 2f;
     [SerializeField, Min(0.1f), Tooltip("'GAME OVER' blinking over the galaxy.")] private float gameOverSeconds = 1.1f;
     [SerializeField, Min(0.1f), Tooltip("The pull-back that reveals the arcade cabinet.")] private float revealSeconds = 2f;
-    [SerializeField, Min(0.1f), Tooltip("The alien perks up, turns round to wink at the camera and turns back.")] private float alienSeconds = 1.3f;
-    [SerializeField, Min(0.1f), Tooltip("The alien drops a coin in, presses START and hops.")] private float coinSeconds = 1.6f;
-    [SerializeField, Min(0.1f), Tooltip("The camera rises to the marquee and 'presents' fades in.")] private float presentsSeconds = 1.4f;
+    [SerializeField, Min(0.1f), Tooltip("The alien perks up, turns to the camera, waves and winks.")] private float alienSeconds = 1.6f;
+    [SerializeField, Min(0.1f), Tooltip("The alien flips a coin into the slot, jumps on START and cheers.")] private float coinSeconds = 2.2f;
+    [SerializeField, Min(0.1f), Tooltip("The camera rises to the marquee and 'presents' fades in.")] private float presentsSeconds = 1.6f;
     [SerializeField, Min(0.05f), Tooltip("The fade to black at the end.")] private float fadeSeconds = 0.6f;
     [SerializeField, Min(0.05f), Tooltip("The quicker fade to black after a skip.")] private float skipFadeSeconds = 0.25f;
     [SerializeField, Min(1f), Tooltip("Blinks per second of 'GAME OVER'.")] private float blinkRate = 5f;
@@ -105,32 +106,15 @@ public class PixelStudioIntro : MonoBehaviour
     [SerializeField, Range(500, 6000), Tooltip("Glowing points in the galaxy.")] private int galaxyStars = 3000;
     [SerializeField, Range(0, 4000), Tooltip("Far background stars behind Earth and the galaxy.")] private int backgroundStars = 1600;
 
-    [Header("Arcade colours")]
-    [Tooltip("Arcade cabinet body colour.")]
-    [SerializeField] private Color cabinetColor = new Color(0.16f, 0.1f, 0.35f, 1f);
-    [Tooltip("Arcade cabinet trim colour.")]
-    [SerializeField] private Color cabinetTrimColor = new Color(1f, 0.3f, 0.75f, 1f);
-    [Tooltip("Colour of the cabinet's lit marquee sign.")]
+    [Header("Arcade")]
+    [Tooltip("Colour of the light the marquee sign throws.")]
     [SerializeField] private Color marqueeColor = new Color(1f, 0.75f, 0.2f, 1f);
     [Tooltip("Colour of the marquee sign's text.")]
     [SerializeField] private Color marqueeTextColor = new Color(0.12f, 0.05f, 0.25f, 1f);
-    [Tooltip("Colour of the frame around the arcade screen.")]
-    [SerializeField] private Color bezelColor = new Color(0.05f, 0.05f, 0.07f, 1f);
-    [SerializeField, Tooltip("The neon frame round the screen and the side art.")] private Color neonColor = new Color(0.2f, 0.95f, 1f, 1f);
+    [SerializeField, Tooltip("Colour of the rim light behind the cabinet on the right.")] private Color pinkLightColor = new Color(1f, 0.3f, 0.75f, 1f);
+    [SerializeField, Tooltip("Colour of the rim light behind the cabinet on the left.")] private Color cyanLightColor = new Color(0.2f, 0.95f, 1f, 1f);
     [SerializeField, Tooltip("The chasing bulbs round the marquee.")] private Color bulbColor = new Color(1f, 0.95f, 0.7f, 1f);
-    [SerializeField, Range(0.5f, 3f), Tooltip("Size of the alien (1 = a small cube a third of the cabinet's height).")] private float alienSize = 1.75f;
-    [SerializeField, Tooltip("Where the alien stands, relative to the cabinet's foot (x = left / right, z = in front; the control panel ends at z -0.47).")] private Vector3 alienPosition = new Vector3(-0.3f, 0f, -0.75f);
-    [Tooltip("Colour of the alien at the arcade cabinet.")]
-    [SerializeField] private Color alienColor = new Color(0.35f, 0.9f, 0.35f, 1f);
-    [Tooltip("Arcade cabinet: first button colour.")]
-    [SerializeField] private Color buttonColorA = new Color(1f, 0.2f, 0.25f, 1f);
-    [Tooltip("Arcade cabinet: second button colour.")]
-    [SerializeField] private Color buttonColorB = new Color(0.2f, 0.6f, 1f, 1f);
-    [Tooltip("Arcade cabinet: third button colour.")]
-    [SerializeField] private Color buttonColorC = new Color(1f, 0.85f, 0.15f, 1f);
-    [Tooltip("Colour of the coin dropped into the arcade cabinet.")]
-    [SerializeField] private Color coinColor = new Color(1f, 0.8f, 0.25f, 1f);
-    [SerializeField, Range(0, 40), Tooltip("Little pixel cubes tumbling in space round the cabinet.")] private int floatingCubes = 18;
+    [SerializeField, Range(0, 40), Tooltip("Little blocks from the game tumbling in space round the cabinet.")] private int floatingCubes = 18;
     [SerializeField, Range(0, 2000), Tooltip("Stars behind the floating cabinet.")] private int arcadeStars = 700;
     [SerializeField, Min(0.5f), Tooltip("Bulb steps per second of the marquee chase (doubled at the end).")] private float chaseRate = 7f;
 
@@ -197,11 +181,12 @@ public class PixelStudioIntro : MonoBehaviour
     private Vector3 earthPos, galaxyCentre;
     private Material glowMat, streakMat;
 
-    // Arcade
-    private Transform screenTransform, alien, alienBody, antennaL, antennaR, armR, coin, mouthL, mouthR;
-    private Transform[] eyes = new Transform[2], pupils = new Transform[2], tips = new Transform[2];
-    private Vector3 eyeScale, pupilRest, tipScale;
-    private Vector3 screenCentre, marqueeCentre, alienArmRest, coinSlotPos, startButtonPos;
+    // Arcade (the cabinet, alien and performance come from Blender: PixelIntroModel)
+    private PixelIntroClip clip;   // (null = the files are missing: the intro ends after GAME OVER)
+    private Transform screenTransform;
+    private Vector3 arcadeOrigin, screenCentre;
+    private PixelIntroHose[] hoses;
+    private float coinInAt = 0.5f, startAt = 0.75f;   // when the coin drops in and START is hit, as fractions of the coin scene
     private Light screenLight, slotLight;
     private float screenLightBase;
     private Renderer[] bulbs;
@@ -243,6 +228,7 @@ public class PixelStudioIntro : MonoBehaviour
         }
 
         Timeline tl = MakeTimeline();
+        if (clip == null) tl.end = tl.reveal;   // (no cabinet to show)
         float t = 0f;
         bool whoosh = false, jingle = false, hum = false, coinSound = false, startSound = false, skipped = false;
 
@@ -252,8 +238,8 @@ public class PixelStudioIntro : MonoBehaviour
             if (!whoosh && t >= tl.zoom) { whoosh = true; PixelAudio.Play("studio_whoosh"); }
             if (!jingle && t >= tl.over) { jingle = true; PixelAudio.Play("studio_gameover"); }
             if (!hum && t >= tl.reveal) { hum = true; PixelAudio.StartLoop("studio_hum"); }
-            if (!coinSound && t >= tl.coin + coinSeconds * CoinIn) { coinSound = true; PixelAudio.Play("studio_coin"); }
-            if (!startSound && t >= tl.coin + coinSeconds * StartPress) { startSound = true; PixelAudio.Play("studio_start"); }
+            if (!coinSound && t >= tl.coin + coinSeconds * coinInAt) { coinSound = true; PixelAudio.Play("studio_coin"); }
+            if (!startSound && t >= tl.coin + coinSeconds * startAt) { startSound = true; PixelAudio.Play("studio_start"); }
             Pose(t, tl);
             fade.color = new Color(0f, 0f, 0f, fadeInTime > 0f ? 1f - Smooth(t / fadeInTime) : 0f);
             yield return null;
@@ -301,8 +287,16 @@ public class PixelStudioIntro : MonoBehaviour
         return tl;
     }
 
-    // Moments inside the coin scene (fractions of coinSeconds).
-    private const float CoinIn = 0.42f, StartPress = 0.74f;
+    /// <summary>The time in the Blender performance that goes with the intro's time t: each scene is stretched to its own length.</summary>
+    private float ClipTime(float t, Timeline tl)
+    {
+        float Scene(float from, float to, float start, float length) => Mathf.Lerp(from, to, Phase(t, start, length));
+        if (t < tl.alien) return Scene(0f, clip.Marker("alien"), tl.reveal, revealSeconds);
+        if (t < tl.coin) return Scene(clip.Marker("alien"), clip.Marker("coin"), tl.alien, alienSeconds);
+        if (t < tl.presents) return Scene(clip.Marker("coin"), clip.Marker("presents"), tl.coin, coinSeconds);
+        if (t < tl.end) return Scene(clip.Marker("presents"), clip.Marker("end"), tl.presents, presentsSeconds);
+        return clip.Marker("end") + (t - tl.end);   // (he carries on waving while it fades)
+    }
 
     private static float Smooth(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
     private static float Bump(float x) => x <= 0f || x >= 1f ? 0f : Mathf.Sin(x * Mathf.PI);
@@ -314,7 +308,7 @@ public class PixelStudioIntro : MonoBehaviour
         PoseScreen(t, tl);
         PoseCamera(t, tl);
         PoseCabinet(t, tl);
-        PoseAlien(t, tl);
+        PosePerformance(t, tl);
     }
 
     private void PoseSpace(float t, Timeline tl)
@@ -353,7 +347,7 @@ public class PixelStudioIntro : MonoBehaviour
     {
         // Which texts the arcade screen shows: nothing, GAME OVER + INSERT COIN, the credit + PRESS START, GET READY.
         float coinA = Phase(t, tl.coin, coinSeconds);
-        int stage = t < tl.over ? 0 : coinA < CoinIn ? 1 : coinA < StartPress ? 2 : 3;
+        int stage = t < tl.over ? 0 : coinA < coinInAt ? 1 : coinA < startAt ? 2 : 3;
         if (stage != screenStage)
         {
             screenStage = stage;
@@ -383,7 +377,7 @@ public class PixelStudioIntro : MonoBehaviour
         scanlines.uvRect = new Rect(0f, t * 0.6f, 1f, 90f);
 
         // The white flash when START is pressed.
-        float fl = Phase(t, tl.coin + coinSeconds * StartPress, 0.35f);
+        float fl = Phase(t, tl.coin + coinSeconds * startAt, 0.35f);
         flash.color = new Color(1f, 1f, 1f, fl > 0f && fl < 1f ? (1f - fl) * 0.9f : 0f);
 
         // The screen's light on the alien follows what the screen shows.
@@ -393,18 +387,18 @@ public class PixelStudioIntro : MonoBehaviour
 
     private void PoseCamera(float t, Timeline tl)
     {
-        // The cabinet camera: framed exactly on the screen until the reveal, then pulls back to show the cabinet and the alien,
-        // and at the end rises to the marquee.
-        float r = Smooth(Phase(t, tl.reveal, revealSeconds));
-        float p = Smooth(Phase(t, tl.presents, presentsSeconds));
-        Vector3 startPos = screenCentre + screenTransform.forward * -ScreenFillDistance;
-        Vector3 endPos = screenCentre + new Vector3(-1.15f, 0.05f, -2.8f);
-        Vector3 risePos = screenCentre + new Vector3(-0.55f, 0.55f, -2.25f);
-        Vector3 pos = Vector3.Lerp(Vector3.Lerp(startPos, endPos, r), risePos, p);
-        pos += new Vector3(Mathf.Sin(t * 0.7f), Mathf.Sin(t * 0.9f + 1f), 0f) * 0.02f * r;   // (a gentle hand-held drift once it has pulled back)
+        // The cabinet camera: framed exactly on the screen until the reveal, then it follows the performance's camera (pull back, close-up on the
+        // alien, the coin, up to the marquee).
+        Vector3 pos = screenCentre + screenTransform.forward * -ScreenFillDistance(), aim = screenCentre;
+        if (clip != null)
+        {
+            float r = Smooth(Phase(t, tl.reveal, revealSeconds));
+            clip.Camera(0f, out Vector3 first, out _);
+            clip.Camera(ClipTime(t, tl), out Vector3 p, out Vector3 a);
+            pos = arcadeOrigin + p + (pos - (arcadeOrigin + first)) * (1f - r);   // (the first framing depends on the window's shape)
+            aim = arcadeOrigin + a;
+        }
         cabinetCam.transform.localPosition = pos;
-        Vector3 aim = Vector3.Lerp(screenCentre, screenCentre + new Vector3(-0.35f, -0.35f, 0f), r);
-        aim = Vector3.Lerp(aim, (marqueeCentre + screenCentre) * 0.5f + new Vector3(0f, 0.1f, 0f), p);
         cabinetCam.transform.localRotation = Quaternion.LookRotation(aim - pos, Vector3.up);
 
         if (!string.IsNullOrEmpty(presentsText))
@@ -417,6 +411,14 @@ public class PixelStudioIntro : MonoBehaviour
 
     private void PoseCabinet(float t, Timeline tl)
     {
+        // Pixel blocks tumble and bob round the cabinet.
+        for (int i = 0; i < cubes.Length; i++)
+        {
+            cubes[i].localRotation = Quaternion.Euler(cubeSpin[i] * t);
+            cubes[i].localPosition = cubeHome[i] + new Vector3(0f, Mathf.Sin(t * 0.8f + i) * 0.06f, 0f);
+        }
+        if (clip == null) return;
+
         // Marquee bulbs chase (twice as fast at the end); the 1P START button blinks while the screen says PRESS START.
         float rate = t >= tl.presents ? chaseRate * 2f : chaseRate;
         int step = Mathf.FloorToInt(t * rate);
@@ -425,84 +427,30 @@ public class PixelStudioIntro : MonoBehaviour
 
         // The coin slot flashes as the coin goes in.
         float coinA = Phase(t, tl.coin, coinSeconds);
-        slotLight.intensity = Bump((coinA - CoinIn + 0.05f) / 0.3f) * 2.5f;
-
-        // Pixel cubes tumble and bob round the cabinet.
-        for (int i = 0; i < cubes.Length; i++)
-        {
-            cubes[i].localRotation = Quaternion.Euler(cubeSpin[i] * t);
-            cubes[i].localPosition = cubeHome[i] + new Vector3(0f, Mathf.Sin(t * 0.8f + i) * 0.06f, 0f);
-        }
+        slotLight.intensity = Bump((coinA - coinInAt + 0.04f) / 0.22f) * 2.5f;
     }
 
-    private void PoseAlien(float t, Timeline tl)
+    private void PosePerformance(float t, Timeline tl)
     {
-        bool over = t >= tl.over;
-        float a = Phase(t, tl.alien, alienSeconds);
-        float c = Phase(t, tl.coin, coinSeconds);
-
-        // Slumped from the game over (head down, antennae drooping, eyes half shut), then perks up.
-        float perk = Smooth(a / 0.25f);
-        float slump = over ? 1f - perk : 0f;
-        // Turns round to the camera (wink + smile) and back to the cabinet.
-        float turn = Smooth((a - 0.22f) / 0.22f) * (1f - Smooth((a - 0.78f) / 0.2f));
-        float happy = Mathf.Clamp01(Smooth((a - 0.3f) / 0.2f) + (c > 0f ? 1f : 0f));
-        // The hop of joy after START.
-        float hop = Bump(Phase(c, StartPress + 0.02f, 0.2f)) + 0.6f * Bump(Phase(c, StartPress + 0.24f, 0.14f));
-        float bounce = t >= tl.presents ? Mathf.Abs(Mathf.Sin((t - tl.presents) * 7f)) * 0.04f : 0f;
-
-        alien.localPosition = alienPosition + new Vector3(0f, (hop * 0.14f + bounce) * alienSize, 0f);
-        alienBody.localRotation = Quaternion.Euler(0f, TurnYaw * turn, 0f) * Quaternion.Euler(22f * slump - 6f * hop, 0f, 0f);
-        alienBody.localPosition = new Vector3(0f, 0.22f - 0.04f * slump + 0.02f * Mathf.Sin(t * 6f) * perk, 0f);
-        float wiggle = Mathf.Sin(t * 9f) * 8f * perk;
-        antennaL.localRotation = Quaternion.Euler(0f, 0f, 18f + 50f * slump + wiggle);
-        antennaR.localRotation = Quaternion.Euler(0f, 0f, -18f - 50f * slump - wiggle);
-        float glow = 1f + 0.25f * Mathf.Sin(t * 8f) * perk + 0.5f * hop;
-        tips[0].localScale = tips[1].localScale = tipScale * glow;
-
-        // Eyes: half shut while slumped, a blink as he perks up, a wink (right eye) while facing the camera.
-        float blinkShut = Bump(Phase(a, 0.12f, 0.08f));
-        float wink = Bump(Phase(a, 0.48f, 0.2f));
-        for (int i = 0; i < 2; i++)
+        if (clip == null) return;
+        float ct = ClipTime(t, tl);
+        clip.Apply(ct);
+        for (int i = 0; i < hoses.Length; i++)
         {
-            float open = Mathf.Lerp(1f, 0.4f, slump) * (1f - 0.9f * blinkShut) * (i == 1 ? 1f - 0.9f * wink : 1f);
-            eyes[i].localScale = new Vector3(eyeScale.x, eyeScale.y * open, eyeScale.z);
-            pupils[i].localPosition = pupilRest + new Vector3(0f, -0.25f * slump + 0.12f * hop, 0f);
-        }
-        // Mouth corners: down while sad, up while happy.
-        float mood = Mathf.Lerp(over ? -1f : 0f, 1f, happy);
-        mouthL.localPosition = new Vector3(-0.045f, 0.07f + 0.014f * mood, 0.162f);
-        mouthR.localPosition = new Vector3(0.045f, 0.07f + 0.014f * mood, 0.162f);
-        mouthL.localRotation = Quaternion.Euler(0f, 0f, -25f * mood);
-        mouthR.localRotation = Quaternion.Euler(0f, 0f, 25f * mood);
-
-        // The hand: rests, then carries a coin to the slot, then presses 1P START twice.
-        Vector3 hand = alienArmRest;
-        if (c > 0f && c < CoinIn) hand = Vector3.Lerp(alienArmRest, coinSlotPos, Smooth(c / CoinIn)) + new Vector3(0f, Bump(c / CoinIn) * 0.12f, 0f);
-        else if (c >= CoinIn && c < StartPress) hand = Vector3.Lerp(coinSlotPos, startButtonPos, Smooth((c - CoinIn) / (StartPress - CoinIn) * 1.3f)) + new Vector3(0f, Bump((c - CoinIn) / (StartPress - CoinIn)) * 0.1f, 0f);
-        else if (c >= StartPress && c < 1f) hand = Vector3.Lerp(startButtonPos + new Vector3(0f, 0.05f, 0f), startButtonPos, Mathf.Abs(Mathf.Cos((c - StartPress) / (1f - StartPress) * Mathf.PI * 2f)) * (1f - Smooth((c - 0.9f) / 0.1f)));
-        armR.localPosition = alien.InverseTransformPoint(world.transform.TransformPoint(hand));
-
-        // The coin: in the hand on the way to the slot, spinning, gone once it is in.
-        bool showCoin = c > 0.02f && c < CoinIn;
-        coin.gameObject.SetActive(showCoin);
-        if (showCoin)
-        {
-            coin.localPosition = hand + new Vector3(0f, 0.05f, -0.02f) * Mathf.Clamp01(1f - c / CoinIn * 1.1f);
-            coin.localRotation = Quaternion.Euler(0f, t * 540f, 90f);
+            clip.HosePoints(i, ct, out Vector3 a, out Vector3 m, out Vector3 b);
+            hoses[i].Set(a, m, b);
         }
     }
-
-    private static readonly Color StartWhite = new Color(0.85f, 0.85f, 0.85f, 1f);   // (the START buttons when not lit)
-
-    /// <summary>How far the alien's body turns to face the camera (degrees, from facing the cabinet).</summary>
-    private const float TurnYaw = 172f;
 
     /// <summary>The space set is built in small numbers and scaled up by this (a 0.02-wide Earth 20000 units from the origin would lose float precision).</summary>
     private const float SpaceScale = 100f;
     private const float ScreenW = 0.8f, ScreenH = 0.45f, CabinetFov = 50f;
-    /// <summary>How far in front of the screen the cabinet camera must be for the screen to fill its frame (16:9 screen, a hair closer so no edge shows).</summary>
-    private static float ScreenFillDistance => ScreenH * 0.5f / Mathf.Tan(CabinetFov * 0.5f * Mathf.Deg2Rad) * 0.97f;
+    /// <summary>How far in front of the screen the cabinet camera must be for the screen to fill its frame (a hair closer so no edge shows).</summary>
+    private float ScreenFillDistance()
+    {
+        float aspect = outTexture.width / (float)outTexture.height;   // (wider than 16:9: the width decides)
+        return Mathf.Min(ScreenH * 0.5f, ScreenW * 0.5f / aspect) / Mathf.Tan(CabinetFov * 0.5f * Mathf.Deg2Rad) * 0.97f;
+    }
 
     // ------------------------------------------------------------------
     // Building
@@ -848,16 +796,18 @@ public class PixelStudioIntro : MonoBehaviour
         // Well below the space set (space-local y -90: past the galaxy's edge and in front of its far nebulae / stars). It used to sit at x 2000 =
         // inside the scaled-up galaxy, whose huge glowing star sprites drifted behind the cabinet as a white sheen.
         arcade.localPosition = new Vector3(0f, -9000f, 0f);
-        Vector3 o = arcade.localPosition;
-        Color dark = new Color(0.04f, 0.04f, 0.06f, 1f);
+        arcadeOrigin = arcade.localPosition;
 
-        // The cabinet: a tall box, pink side trims, a dark bezel round a 16:9 screen, an angled control panel, a coin door and a lit marquee.
-        kit.Box("Cabinet", arcade, new Vector3(0f, 0.95f, 0.25f), new Vector3(1.0f, 1.9f, 0.8f), cabinetColor);
-        kit.Box("Trim L", arcade, new Vector3(-0.505f, 0.95f, 0.25f), new Vector3(0.03f, 1.9f, 0.82f), cabinetTrimColor, default, false, 0.2f, 0.5f, cabinetTrimColor * 0.6f);
-        kit.Box("Trim R", arcade, new Vector3(0.505f, 0.95f, 0.25f), new Vector3(0.03f, 1.9f, 0.82f), cabinetTrimColor, default, false, 0.2f, 0.5f, cabinetTrimColor * 0.6f);
-        kit.Box("Top Cap", arcade, new Vector3(0f, 1.91f, 0.25f), new Vector3(1.04f, 0.03f, 0.84f), cabinetTrimColor * 0.8f, default, false, 0.3f, 0.6f);
-        kit.Box("Bezel", arcade, new Vector3(0f, 1.3f, -0.16f), new Vector3(0.9f, 0.56f, 0.02f), bezelColor);
+        // The cabinet (with the coin) and the alien, both made in Blender, and what they do.
+        Dictionary<string, Transform> nodes = new Dictionary<string, Transform>();
+        Transform alien = new GameObject("AlienRoot").transform;
+        alien.SetParent(arcade, false);
+        nodes[alien.name] = alien;
+        clip = PixelIntroClip.Load();
+        if (!PixelIntroModel.Load("Arcade", arcade, kit, nodes, owned) || !PixelIntroModel.Load("Alien", alien, kit, nodes, owned)) clip = null;
+
         Vector3 screenLocal = new Vector3(0f, 1.3f, -0.172f);
+        if (nodes.TryGetValue("Screen", out Transform screenAt)) screenLocal = screenAt.localPosition;
         GameObject screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
         Destroy(screen.GetComponent<Collider>());
         screen.name = "Screen";
@@ -866,113 +816,67 @@ public class PixelStudioIntro : MonoBehaviour
         screen.transform.localScale = new Vector3(ScreenW, ScreenH, 1f);
         screen.GetComponent<Renderer>().sharedMaterial = UnlitMat(spaceTexture, Color.white);
         screenTransform = screen.transform;
-        screenCentre = o + screenLocal;
+        screenCentre = arcadeOrigin + screenLocal;
 
-        // A neon frame round the bezel.
-        Color neonGlow = neonColor * 1.6f;
-        kit.Box("Neon Top", arcade, new Vector3(0f, 1.588f, -0.176f), new Vector3(0.93f, 0.012f, 0.012f), neonColor, default, false, 0f, 0.5f, neonGlow);
-        kit.Box("Neon Bottom", arcade, new Vector3(0f, 1.012f, -0.176f), new Vector3(0.93f, 0.012f, 0.012f), neonColor, default, false, 0f, 0.5f, neonGlow);
-        kit.Box("Neon L", arcade, new Vector3(-0.459f, 1.3f, -0.176f), new Vector3(0.012f, 0.588f, 0.012f), neonColor, default, false, 0f, 0.5f, neonGlow);
-        kit.Box("Neon R", arcade, new Vector3(0.459f, 1.3f, -0.176f), new Vector3(0.012f, 0.588f, 0.012f), neonColor, default, false, 0f, 0.5f, neonGlow);
-
-        // Speaker grilles between the bezel and the marquee.
-        for (int s = -1; s <= 1; s += 2)
-        {
-            kit.Box("Grille", arcade, new Vector3(s * 0.25f, 1.628f, -0.156f), new Vector3(0.3f, 0.06f, 0.012f), dark);
-            for (int k = 0; k < 3; k++)
-                kit.Box("Slat", arcade, new Vector3(s * 0.25f, 1.61f + k * 0.018f, -0.163f), new Vector3(0.27f, 0.006f, 0.004f), new Color(0.3f, 0.3f, 0.36f, 1f), default, false, 0.8f, 0.6f);
-        }
-
-        // The marquee and its ring of chasing bulbs.
-        marqueeCentre = o + new Vector3(0f, 1.78f, -0.17f);
-        kit.Box("Marquee", arcade, new Vector3(0f, 1.78f, -0.12f), new Vector3(0.96f, 0.22f, 0.1f), marqueeColor, default, false, 0f, 0.6f, marqueeColor * 1.4f);
-        List<Renderer> bulbList = new List<Renderer>();
-        for (int i = 0; i < 9; i++)
-        {
-            float x = -0.44f + i * 0.11f;
-            bulbList.Add(kit.Box("Bulb", arcade, new Vector3(x, 1.896f, -0.176f), Vector3.one * 0.022f, bulbColor, default, false, 0f, 0.6f, bulbColor * 0.12f).GetComponent<Renderer>());
-        }
-        for (int i = 0; i < 2; i++)
-            bulbList.Add(kit.Box("Bulb", arcade, new Vector3(0.475f, 1.78f + (i == 0 ? 0.06f : -0.06f), -0.176f), Vector3.one * 0.022f, bulbColor, default, false, 0f, 0.6f, bulbColor * 0.12f).GetComponent<Renderer>());
-        for (int i = 8; i >= 0; i--)
-        {
-            float x = -0.44f + i * 0.11f;
-            bulbList.Add(kit.Box("Bulb", arcade, new Vector3(x, 1.664f, -0.176f), Vector3.one * 0.022f, bulbColor, default, false, 0f, 0.6f, bulbColor * 0.12f).GetComponent<Renderer>());
-        }
-        for (int i = 0; i < 2; i++)
-            bulbList.Add(kit.Box("Bulb", arcade, new Vector3(-0.475f, 1.78f + (i == 0 ? -0.06f : 0.06f), -0.176f), Vector3.one * 0.022f, bulbColor, default, false, 0f, 0.6f, bulbColor * 0.12f).GetComponent<Renderer>());
-        bulbs = bulbList.ToArray();
-        bulbOff = bulbs[0].sharedMaterial;
-        bulbOn = kit.Mat(bulbColor, 0f, 0.6f, bulbColor * 2.2f);
-
-        // The control panel: two players, a stick and three buttons each, 1P / 2P START in the middle.
-        kit.Box("Panel", arcade, new Vector3(0f, 0.95f, -0.28f), new Vector3(0.96f, 0.08f, 0.38f), cabinetColor * 1.25f, new Vector3(-12f, 0f, 0f));
-        kit.Box("Panel Edge", arcade, new Vector3(0f, 0.93f, -0.468f), new Vector3(0.98f, 0.05f, 0.02f), cabinetTrimColor, new Vector3(-12f, 0f, 0f), false, 0.2f, 0.5f, cabinetTrimColor * 0.5f);
-        Color[] buttons = { buttonColorA, buttonColorB, buttonColorC };
-        for (int p = 0; p < 2; p++)
-        {
-            float side = p == 0 ? -1f : 1f;
-            kit.Cyl("Stick Base", arcade, new Vector3(side * 0.38f, 1.0f, -0.31f), 0.035f, 0.01f, dark);
-            kit.Cyl("Stick", arcade, new Vector3(side * 0.38f, 1.04f, -0.31f), 0.01f, 0.09f, Color.black);
-            kit.Ball("Stick Ball", arcade, new Vector3(side * 0.38f, 1.09f, -0.31f), 0.032f, p == 0 ? buttonColorA : buttonColorB);
-            for (int b = 0; b < 3; b++)
-                kit.Cyl("Button", arcade, new Vector3(side * (0.26f - b * 0.075f), 1.0f + (b == 1 ? 0.004f : 0f), -0.32f + (b == 1 ? 0.03f : 0f)), 0.026f, 0.03f, buttons[b]);
-        }
-        startOff = kit.Mat(StartWhite, 0.2f, 0.5f);
-        startOn = kit.Mat(Color.white, 0.2f, 0.5f, new Color(1f, 1f, 0.8f) * 1.8f);
-        startButton = kit.Cyl("1P Start", arcade, new Vector3(-0.035f, 1.012f, -0.22f), 0.018f, 0.02f, StartWhite).GetComponent<Renderer>();
-        kit.Cyl("2P Start", arcade, new Vector3(0.035f, 1.012f, -0.22f), 0.018f, 0.02f, StartWhite);
-        startButtonPos = o + new Vector3(-0.035f, 1.03f, -0.24f);
-
-        // The coin door: two lit slots and coin returns.
-        kit.Box("Coin Door", arcade, new Vector3(0f, 0.55f, -0.16f), new Vector3(0.32f, 0.3f, 0.02f), new Color(0.25f, 0.25f, 0.3f, 1f), default, false, 0.7f, 0.6f);
-        Color slotRed = new Color(1f, 0.3f, 0.2f, 1f);
-        for (int s = -1; s <= 1; s += 2)
-        {
-            kit.Box("Coin Slot Plate", arcade, new Vector3(s * 0.07f, 0.62f, -0.171f), new Vector3(0.08f, 0.07f, 0.004f), new Color(0.12f, 0.12f, 0.14f, 1f), default, false, 0.8f, 0.7f);
-            kit.Box("Coin Slot", arcade, new Vector3(s * 0.07f, 0.62f, -0.174f), new Vector3(0.012f, 0.045f, 0.004f), slotRed, default, false, 0f, 0.5f, slotRed * 1.5f);
-            kit.Box("Coin Return", arcade, new Vector3(s * 0.07f, 0.48f, -0.172f), new Vector3(0.05f, 0.035f, 0.01f), dark);
-        }
-        coinSlotPos = o + new Vector3(-0.07f, 0.62f, -0.2f);
-        kit.Box("Kick Plate", arcade, new Vector3(0f, 0.06f, -0.156f), new Vector3(1.0f, 0.12f, 0.012f), new Color(0.2f, 0.2f, 0.24f, 1f), default, false, 0.85f, 0.7f);
-        kit.Box("Kick Stripe", arcade, new Vector3(0f, 0.13f, -0.158f), new Vector3(1.0f, 0.012f, 0.012f), cabinetTrimColor, default, false, 0f, 0.5f, cabinetTrimColor);
-
-        // Side art on the left side (the side the camera sees): neon stripes and a 3 x 3 pixel-cube emblem.
-        Color[] stripe = { neonColor, cabinetTrimColor, marqueeColor };
-        for (int i = 0; i < 3; i++)
-            kit.Box("Side Stripe", arcade, new Vector3(-0.523f, 0.55f + i * 0.13f, 0.25f), new Vector3(0.006f, 0.035f, 0.95f), stripe[i], new Vector3(32f, 0f, 0f), false, 0f, 0.5f, stripe[i] * 0.9f);
-        Color[] pixels = { buttonColorA, buttonColorC, buttonColorB, alienColor, Color.white, cabinetTrimColor, buttonColorB, neonColor, buttonColorA };
-        for (int i = 0; i < 9; i++)
-            kit.Box("Side Pixel", arcade, new Vector3(-0.523f, 1.42f + (i / 3 - 1) * 0.085f, 0.25f + (i % 3 - 1) * 0.085f), new Vector3(0.006f, 0.075f, 0.075f), pixels[i], default, false, 0f, 0.5f, pixels[i] * 0.6f);
-
-        // The marquee's text: a small world-space canvas in front of the lit box.
-        GameObject mc = new GameObject("Marquee Text", typeof(RectTransform), typeof(Canvas));
-        mc.transform.SetParent(arcade, false);
-        mc.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-        RectTransform mr = mc.GetComponent<RectTransform>();
-        mr.sizeDelta = new Vector2(860f, 190f);
-        mr.localScale = Vector3.one * 0.001f;
-        mr.localPosition = new Vector3(0f, 1.78f, -0.172f);
-        TMP_Text marquee = PixelUIKit.CreateText(font, mc.transform, "Name", studioName, 120f, TextAlignmentOptions.Center, FontStyles.Bold, marqueeTextColor);
-        marquee.enableAutoSizing = true; marquee.fontSizeMax = 120f; marquee.fontSizeMin = 30f;
-        marquee.raycastTarget = false;
-        PixelUIKit.Stretch(marquee.rectTransform);
+        if (clip != null) DressCabinet(font, arcade, nodes, alien);
 
         // Lights: the marquee's warm glow, the screen's cool glow, a soft front light, coloured rim lights behind and the coin slot's flash.
-        MakeLight(arcade, "Marquee Light", new Vector3(0f, 1.95f, -0.6f), marqueeColor, 1.6f, 3f);
+        MakeLight(arcade, "Marquee Light", new Vector3(0f, 1.95f, -0.7f), marqueeColor, 1.3f, 3f);
         screenLight = MakeLight(arcade, "Screen Light", new Vector3(0f, 1.3f, -0.7f), new Color(0.45f, 0.55f, 1f), 1.2f, 3f);
         screenLightBase = screenLight.intensity;
-        MakeLight(arcade, "Front Light", new Vector3(-1.5f, 1.6f, -2.5f), Color.white, 0.8f, 8f);
-        MakeLight(arcade, "Rim Light Pink", new Vector3(0.9f, 1.9f, 1.3f), cabinetTrimColor, 2.2f, 4f);
-        MakeLight(arcade, "Rim Light Cyan", new Vector3(-1.1f, 0.4f, 1.1f), neonColor, 1.6f, 4f);
-        slotLight = MakeLight(arcade, "Slot Light", new Vector3(-0.07f, 0.62f, -0.35f), slotRed, 0f, 0.8f);
+        MakeLight(arcade, "Front Light", new Vector3(-1.5f, 1.6f, -2.5f), Color.white, 0.9f, 8f);
+        MakeLight(arcade, "Rim Light Pink", new Vector3(0.9f, 1.9f, 1.3f), pinkLightColor, 2.2f, 4f);
+        MakeLight(arcade, "Rim Light Cyan", new Vector3(-1.1f, 0.4f, 1.1f), cyanLightColor, 1.6f, 4f);
+        slotLight = MakeLight(arcade, "Slot Light", new Vector3(-0.07f, 0.62f, -0.36f), new Color(1f, 0.3f, 0.2f, 1f), 0f, 0.8f);
 
         BuildArcadeSky(arcade);
-        BuildAlien(arcade);
 
         cabinetCam = MakeCamera("Cabinet Camera", world.transform, outTexture, CabinetFov, new Color(0.01f, 0.008f, 0.03f, 1f));
         cabinetCam.nearClipPlane = 0.01f;
         cabinetCam.farClipPlane = 40f;
+    }
+
+    /// <summary>What the Blender models leave to the game: the alien's bendy arms, legs and antennae, the bulbs, the START blink and the marquee's name.</summary>
+    private void DressCabinet(TMP_FontAsset font, Transform arcade, Dictionary<string, Transform> nodes, Transform alien)
+    {
+        hoses = new PixelIntroHose[clip.Hoses.Length];
+        for (int i = 0; i < hoses.Length; i++)
+        {
+            PixelIntroClip.Hose h = clip.Hoses[i];
+            hoses[i] = new PixelIntroHose(h);
+            owned.Add(hoses[i].Mesh);
+            GameObject go = new GameObject(h.name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(alien, false);
+            go.GetComponent<MeshFilter>().sharedMesh = hoses[i].Mesh;
+            go.GetComponent<MeshRenderer>().sharedMaterial = Own(kit.UniqueMat(h.color, 0f, h.smooth));
+        }
+        clip.Bind(nodes);
+        float coinStart = clip.Marker("coin"), coinLength = Mathf.Max(0.01f, clip.Marker("presents") - coinStart);
+        coinInAt = (clip.Marker("coinIn") - coinStart) / coinLength;
+        startAt = (clip.Marker("startPress") - coinStart) / coinLength;
+
+        bulbOff = kit.Mat(bulbColor, 0f, 0.6f, bulbColor * 0.12f);
+        bulbOn = kit.Mat(bulbColor, 0f, 0.6f, bulbColor * 2.2f);
+        List<Renderer> bulbList = new List<Renderer>();
+        while (nodes.TryGetValue("Bulb" + bulbList.Count.ToString("00"), out Transform at))
+            bulbList.Add(kit.Ball("Bulb Glass", at, Vector3.zero, 0.0125f, bulbColor).GetComponent<Renderer>());
+        bulbs = bulbList.ToArray();
+        startButton = nodes["Start1"].GetComponent<Renderer>();
+        startOff = startButton.sharedMaterial;
+        startOn = kit.Mat(Color.white, 0.2f, 0.5f, new Color(1f, 1f, 0.8f) * 1.8f);
+
+        // The marquee's text: a small world-space canvas in front of the lit sign.
+        GameObject mc = new GameObject("Marquee Text", typeof(RectTransform), typeof(Canvas));
+        mc.transform.SetParent(arcade, false);
+        mc.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+        RectTransform mr = mc.GetComponent<RectTransform>();
+        mr.sizeDelta = new Vector2(820f, 150f);
+        mr.localScale = Vector3.one * 0.001f;
+        mr.localPosition = nodes["MarqueeText"].localPosition;
+        TMP_Text marquee = PixelUIKit.CreateText(font, mc.transform, "Name", studioName, 110f, TextAlignmentOptions.Center, FontStyles.Bold, marqueeTextColor);
+        marquee.enableAutoSizing = true; marquee.fontSizeMax = 110f; marquee.fontSizeMin = 30f;
+        marquee.raycastTarget = false;
+        PixelUIKit.Stretch(marquee.rectTransform);
     }
 
     /// <summary>Space round the floating cabinet: stars and nebulae behind it, and little pixel cubes tumbling round it.</summary>
@@ -999,23 +903,34 @@ public class PixelStudioIntro : MonoBehaviour
         Quad("Nebula", arcade, new Vector3(-5f, -1f, 10f), Vector3.one * 12f, UnlitMat(nebulaTex, nebulaColorB)).localRotation = Quaternion.Euler(0f, 0f, 120f);
         Quad("Nebula", arcade, new Vector3(-1f, 4f, 14f), Vector3.one * 14f, UnlitMat(nebulaTex, nebulaColorC)).localRotation = Quaternion.Euler(0f, 0f, 220f);
 
-        // Tumbling pixel cubes: kept out of the camera's path (behind the cabinet or well off to the sides).
-        Color[] palette = { buttonColorA, buttonColorB, buttonColorC, alienColor, Color.white, cabinetTrimColor, neonColor };
-        cubes = new Transform[floatingCubes];
-        cubeSpin = new Vector3[floatingCubes];
-        cubeHome = new Vector3[floatingCubes];
-        for (int i = 0; i < floatingCubes; i++)
+        // Tumbling blocks from the game: kept out of the camera's path (behind the cabinet or well off to the sides).
+        PixelClicker clicker = PixelFind.Cached<PixelClicker>();
+        PixelClicker.PixelType[] types =
+        {
+            PixelClicker.PixelType.Red, PixelClicker.PixelType.Blue, PixelClicker.PixelType.Green, PixelClicker.PixelType.Copper, PixelClicker.PixelType.Glass,
+            PixelClicker.PixelType.Obsidian, PixelClicker.PixelType.Treasure, PixelClicker.PixelType.Wood, PixelClicker.PixelType.Berry, PixelClicker.PixelType.White,
+        };
+        List<Transform> made = new List<Transform>();
+        List<Vector3> spins = new List<Vector3>(), homes = new List<Vector3>();
+        for (int i = 0; i < floatingCubes && clicker != null; i++)
         {
             bool behind = i % 3 != 0;
             Vector3 home = behind
                 ? new Vector3((R() - 0.5f) * 5f, -0.3f + R() * 3.2f, 1.1f + R() * 4f)
                 : new Vector3((R() < 0.5f ? -1f : 1f) * (1.8f + R() * 1.5f), -0.2f + R() * 2.8f, -1.5f + R() * 2f);
-            if (!behind && home.x < 0f) home.x -= 1.2f;   // (the camera stands off to the left: keep cubes on that side further out)
-            Color col = palette[i % palette.Length];
-            cubes[i] = kit.Box("Pixel Cube", arcade, home, Vector3.one * (0.05f + R() * 0.1f), col, default, false, 0.1f, 0.5f, col * 0.35f).transform;
-            cubeHome[i] = home;
-            cubeSpin[i] = new Vector3((R() - 0.5f) * 90f, (R() - 0.5f) * 120f, (R() - 0.5f) * 90f);
+            if (!behind && home.x < 0f) home.x -= 1.2f;   // (the camera stands off to the left: keep blocks on that side further out)
+            float size = 0.07f + R() * 0.11f;
+            Vector3 spin = new Vector3((R() - 0.5f) * 90f, (R() - 0.5f) * 120f, (R() - 0.5f) * 90f);
+            GameObject block = clicker.CreateDisplayPixel(clicker.IndexOf(types[i % types.Length]), arcade, size);
+            if (block == null) continue;   // (a type this game doesn't have)
+            block.transform.localPosition = home;
+            made.Add(block.transform);
+            homes.Add(home);
+            spins.Add(spin);
         }
+        cubes = made.ToArray();
+        cubeHome = homes.ToArray();
+        cubeSpin = spins.ToArray();
     }
 
     private static Light MakeLight(Transform parent, string name, Vector3 pos, Color c, float intensity, float range)
@@ -1029,61 +944,6 @@ public class PixelStudioIntro : MonoBehaviour
         l.intensity = intensity;
         l.range = range;
         return l;
-    }
-
-    /// <summary>The little cube alien: a green cube body with big eyes, a mouth, two antennae with glowing tips, stubby legs and a hand that reaches for the cabinet.</summary>
-    private void BuildAlien(Transform arcade)
-    {
-        alien = new GameObject("Alien").transform;
-        alien.SetParent(arcade, false);
-        alien.localPosition = alienPosition;
-        alien.localRotation = Quaternion.Euler(0f, 25f, 0f);   // (turned a little towards the cabinet)
-        alien.localScale = Vector3.one * alienSize;
-        kit.Box("Leg L", alien, new Vector3(-0.08f, 0.06f, 0f), new Vector3(0.07f, 0.12f, 0.07f), alienColor * 0.8f);
-        kit.Box("Leg R", alien, new Vector3(0.08f, 0.06f, 0f), new Vector3(0.07f, 0.12f, 0.07f), alienColor * 0.8f);
-        kit.Box("Foot L", alien, new Vector3(-0.08f, 0.01f, 0.02f), new Vector3(0.09f, 0.025f, 0.11f), alienColor * 0.6f);
-        kit.Box("Foot R", alien, new Vector3(0.08f, 0.01f, 0.02f), new Vector3(0.09f, 0.025f, 0.11f), alienColor * 0.6f);
-        alienBody = new GameObject("Body Pivot").transform;
-        alienBody.SetParent(alien, false);
-        alienBody.localPosition = new Vector3(0f, 0.22f, 0f);
-        kit.Box("Body", alienBody, new Vector3(0f, 0.15f, 0f), new Vector3(0.32f, 0.32f, 0.32f), alienColor);
-        kit.Box("Belly Patch", alienBody, new Vector3(0f, 0.02f, 0.161f), new Vector3(0.16f, 0.04f, 0.004f), Color.Lerp(alienColor, Color.white, 0.4f));
-        kit.Box("Back Spot", alienBody, new Vector3(0.06f, 0.2f, -0.161f), new Vector3(0.07f, 0.07f, 0.004f), alienColor * 0.75f);
-        kit.Box("Back Spot", alienBody, new Vector3(-0.07f, 0.08f, -0.161f), new Vector3(0.05f, 0.05f, 0.004f), alienColor * 0.75f);
-        for (int i = 0; i < 2; i++)
-        {
-            float x = i == 0 ? -0.075f : 0.075f;
-            Transform eye = kit.Ball("Eye", alienBody, new Vector3(x, 0.2f, 0.17f), 0.06f, Color.white).transform;
-            pupils[i] = kit.Ball("Pupil", eye, new Vector3(0f, 0f, 0.42f), 0.25f, Color.black).transform;   // (inside the eye's own scale)
-            kit.Ball("Shine", pupils[i], new Vector3(0.35f, 0.35f, 0.6f), 0.3f, Color.white);
-            eyes[i] = eye;
-        }
-        eyeScale = eyes[0].localScale;
-        pupilRest = pupils[0].localPosition;
-        Color mouth = new Color(0.08f, 0.2f, 0.08f, 1f);
-        kit.Box("Mouth", alienBody, new Vector3(0f, 0.07f, 0.162f), new Vector3(0.05f, 0.014f, 0.006f), mouth);
-        mouthL = kit.Box("Mouth L", alienBody, new Vector3(-0.045f, 0.07f, 0.162f), new Vector3(0.045f, 0.014f, 0.006f), mouth).transform;
-        mouthR = kit.Box("Mouth R", alienBody, new Vector3(0.045f, 0.07f, 0.162f), new Vector3(0.045f, 0.014f, 0.006f), mouth).transform;
-        antennaL = Antenna("Antenna L", -0.09f, 0);
-        antennaR = Antenna("Antenna R", 0.09f, 1);
-        tipScale = tips[0].localScale;
-        armR = kit.Box("Arm", alien, new Vector3(0.2f, 0.4f, 0.12f), new Vector3(0.06f, 0.06f, 0.06f), alienColor * 0.9f).transform;
-        // The arm is a little hand that slides to where it taps (positions kept relative to the intro's world); the body stays put.
-        alienArmRest = world.transform.InverseTransformPoint(armR.position);
-
-        coin = kit.Cyl("Coin", world.transform, alienArmRest, 0.022f, 0.006f, coinColor, default, 0.9f, 0.8f).transform;
-        coin.gameObject.SetActive(false);
-    }
-
-    private Transform Antenna(string name, float x, int index)
-    {
-        Transform pivot = new GameObject(name).transform;
-        pivot.SetParent(alienBody, false);
-        pivot.localPosition = new Vector3(x, 0.31f, 0f);
-        kit.Cyl("Stalk", pivot, new Vector3(0f, 0.07f, 0f), 0.008f, 0.14f, alienColor * 0.7f);
-        Color tip = new Color(0.8f, 1f, 0.4f, 1f);
-        tips[index] = kit.Box("Tip", pivot, new Vector3(0f, 0.15f, 0f), Vector3.one * 0.045f, tip, new Vector3(45f, 45f, 0f), false, 0f, 0.6f, tip * 1.3f).transform;
-        return pivot;
     }
 
     private TMP_Text ScreenText(TMP_FontAsset font, Transform parent, string name, string text, float size, Vector2 anchor, float y, Color color)
@@ -1219,6 +1079,8 @@ public class PixelStudioIntro : MonoBehaviour
         foreach (Object o in owned) if (o != null) Destroy(o);
         owned.Clear();
         glowMat = streakMat = null;
+        clip = null;
+        hoses = null;
         if (kit != null) { kit.DestroyMaterials(); kit = null; }
     }
 }
