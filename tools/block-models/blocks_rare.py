@@ -86,7 +86,7 @@ def prime(c, line):
     def make(k):
         hot, pale = blend(c, (1, 1, 1), 0.45), blend(c, (1, 1, 1), 0.25); n = M("Prime"); e = n.edge(0.13); a, b, z = n.abs(n.x), n.abs(n.y), n.abs(n.z); hi = n.max(a, n.max(b, z)); f = n.fbm(2.2, 4, 0.55, distort=1.6); fac = n.voronoi(n.p, 3.6, "DISTANCE_TO_EDGE"); fl = n.range(fac, 0.0, 0.05, 1, 0); num = n.xyz(n.voronoi(n.p, 3.6, out="Color"))[0]; d = n.frac(n.mul(n.add(n.add(n.x, n.mul(n.y, 0.8)), n.mul(n.z, 0.9)), 1.25)); s = n.mul(n.range(d, 0.10, 0.18), n.range(d, 0.30, 0.34, 1, 0))
         col = n.mix(n.mix(shade(c, 0.45), pale, n.add(n.mul(num, 0.6), n.mul(f, 0.35))), hot, n.max(n.mul(fl, 0.55), n.max(n.mul(e, 0.75), n.mul(s, 0.45)))); m = n.done(col, 0, 0.03, n.mix(shade(c, 0.16), shade(hot, 0.75), n.max(n.mul(fl, 0.30), n.mul(e, 0.8))), n.bump(n.mul(fac, 1.0), 0.35, 0.03), n.add(n.add(0.36, n.mul(num, 0.12)), n.max(n.mul(e, 0.38), n.max(n.mul(fl, 0.15), n.mul(s, 0.25)))))
-        k.box((0, 0, 0), (1, 1, 1), m, 0.115, low_seg=1, shell=True); core = smooth(blend(c, (1, 1, 1), 0.6), 0.2, emit=blend(shade(c, 0.9), (1, 1, 1), 0.35), vary=0.06); k.box((0, 0, 0.02), (0.27, 0.27, 0.27), core, 0.03, turn=(35, 20, 30)); w = smooth(blend(c, (1, 1, 1), 0.4), 0.3, emit=shade(blend(c, (1, 1, 1), 0.2), 0.8), vary=0.05); line(k, w)
+        k.box((0, 0, 0), (1, 1, 1), m, 0.115, low_seg=2, shell=True); core = smooth(blend(c, (1, 1, 1), 0.6), 0.2, emit=blend(shade(c, 0.9), (1, 1, 1), 0.35), vary=0.06); k.box((0, 0, 0.02), (0.27, 0.27, 0.27), core, 0.03, turn=(35, 20, 30)); w = smooth(blend(c, (1, 1, 1), 0.4), 0.3, emit=shade(blend(c, (1, 1, 1), 0.2), 0.8), vary=0.05); line(k, w)
         for i in range(8): k.ball(k.rng.uniform(-0.36, 0.36, 3), k.rng.uniform(0.007, 0.014), core, seg=4)
     return make
 

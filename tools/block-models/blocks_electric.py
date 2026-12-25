@@ -40,7 +40,7 @@ def battery(k):
 def capacitor(k):
     """A fat blue capacitor: aluminium top scored with a cross (it bulges and splits), silver stripe, two legs."""
     n = M("Sleeve"); an = n.math("ARCTAN2", n.y, n.x); front = n.range(n.abs(n.add(n.x, 0.16)), 0.115, 0.125, 1, 0); front = n.mul(front, n.range(n.y, -0.3, -0.32, 0, 1)); f = n.fbm(7, 4); c = n.tint(lin("#2f6be0"), f, 0.82, 1.14); c = n.mix(c, lin("#d9e2ee"), front); mi = n.mul(front, n.mul(n.range(n.abs(n.add(n.x, 0.16)), 0.070, 0.078, 1, 0), n.range(n.abs(n.sub(n.frac(n.mul(n.z, 4.2)), 0.5)), 0.10, 0.12, 1, 0))); c = n.mix(c, lin("#25356b"), mi); sheen = n.range(n.sin(n.add(n.mul(an, 2), 1.0)), 0.80, 0.98); c = n.mix(c, lin("#8fb8ff"), n.mul(sheen, 0.30))
-    def text(d, s): d.text((s / 2, s / 2), "1000 uF", font=ImageFont.load_default(s * 0.30), fill=(240, 246, 255, 255), anchor="mm")
+    def text(d, s): d.text((s / 2, s / 2), "470uF", font=ImageFont.load_default(s * 0.30), fill=(240, 246, 255, 255), anchor="mm")
     img, a = n.decal(print_label(512, text), n.add(n.mul(n.sub(n.x, 0.16), 2.2), 0.5), n.add(n.mul(n.sub(n.z, 0.06), 2.2), 0.5)); c = n.mix(c, img, n.mul(a, n.range(n.y, -0.2, -0.25, 0, 1)))
     sq = lambda r, z, m=5.0: [(r, z)]; body = n.done(c, 0, 0.22, normal=n.bump(n.fbm(3, 2), 0.05, 0.01))
     k.sculpt(lambda p: smax(smax(super_ball(np.concatenate([p[:, :2], p[:, 2:] * 0], 1), 0.478, 4.0), np.abs(p[:, 2] + 0.01) - 0.44, 0.045), 0.0 - super_ball(np.concatenate([p[:, :2] * 1.0, (p[:, 2:] - 0.56) * 2.6], 1), 0.40, 4.0), 0.012) + 0.022 * np.exp(-((p[:, 2] - 0.335) / 0.022) ** 2), None, body, tris=850, voxel=0.0095)
