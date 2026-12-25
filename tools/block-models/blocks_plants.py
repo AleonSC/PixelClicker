@@ -55,13 +55,14 @@ def toadstool(k):
 @block("Herb")
 def herb(k):
     """A fresh bunch of herbs: small leaves on many stems, tied with string, three blue flowers."""
-    g = leaf_material(lin("#1f5f2a"), lin("#3c9a45"), lin("#8ed46a"), lin("#c6eea0"), 0.45, 4.0); st = smooth(lin("#6d9b45"), 0.6); w = lambda t: 0.34 * math.sin(math.pi * min(1, t * 0.9 + 0.08)); core = smooth(lin("#1d4a20"), 0.9); k.box((0, 0, 0.10), (0.66, 0.66, 0.62), core, 0.12)
+    g = leaf_material(lin("#1f5f2a"), lin("#3c9a45"), lin("#8ed46a"), lin("#c6eea0"), 0.45, 4.0); st = smooth(lin("#6d9b45"), 0.6); w = lambda t: 0.34 * math.sin(math.pi * min(1, t * 0.9 + 0.08)); core = smooth(lin("#1d4a20"), 0.9); k.box((0, 0, 0.07), (0.62, 0.62, 0.54), core, 0.12)
     for i in range(13): a = i * 2.4; r = 0.04 + 0.011 * i; x, y = r * math.cos(a), r * math.sin(a); k.tube([(x * 1.7, y * 1.7, -0.49), (x * 0.8, y * 0.8, -0.27), (x * 1.6, y * 1.6, -0.05)], 0.020, st, ring=5)
     sg = smooth(lin("#d9b87a"), 0.9, fine=120, bump=0.5); [k.turn([(0.165, -0.022), (0.185, 0.0), (0.165, 0.022)], (0, 0, -0.285 + j * 0.038), (0.05 * j, 0, 1), sg, seg=14) for j in (-1, 0, 1)]
     for p, d in k.spots(58, 0.115, (1, 1, 1, 1, 2.0, 0), 0.31, 7, 0.34):
         p = p + [0, 0, 0.085]; o = np.array([p[0], p[1], max(0.0, p[2]) * (1.2 if d[2] else 0.4)]) + d * 0.2; yaw = math.degrees(math.atan2(o[1], o[0])) + k.rng.uniform(-35, 35); pitch = math.degrees(math.atan2(o[2], math.hypot(o[0], o[1]))) * 0.75 + k.rng.uniform(-10, 22); k.leaf(p * V(0.95, 0.95, 1), yaw, pitch, k.rng.uniform(0.20, 0.28), g, width=w, bend=-0.35, fold=0.2, n=4, half=1, roll=k.rng.uniform(-20, 20), thick=0.02)
+    for i in range(15): r = 0.045 * i ** 0.62; a = i * 137.5; k.leaf((r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), 0.375 - 0.10 * r), a, 48 - 2.2 * i, 0.25, g, width=w, bend=-0.25, fold=0.2, n=4, half=1, thick=0.02)
     pet, eye_ = smooth(lin("#7a8cf0"), 0.5, 0.2), smooth(lin("#f6d64a"), 0.5)
-    for x, y, z in ((0.10, -0.12, 0.485), (-0.19, 0.10, 0.48), (0.21, 0.21, 0.465)):
+    for x, y, z in ((0.12, -0.13, 0.535), (-0.17, 0.09, 0.53), (0.20, 0.20, 0.515)):
         for j in range(5): an = math.radians(j * 72 + x * 300); k.ball((x + 0.040 * math.cos(an), y + 0.040 * math.sin(an), z), (0.034, 0.024, 0.012), pet, seg=6, turn=(0, 0, math.degrees(an)))
         k.ball((x, y, z + 0.008), 0.018, eye_, seg=6)
 
@@ -166,7 +167,7 @@ def leg(k, side, y, reach, m, r=0.030, part=0): k.tube([(side * 0.33, y, -0.24),
 def weevil(k):
     """A boxy little weevil: long snout, bent feelers, pitted wing cases that lift when hit."""
     cs = beetle_shell(lin("#2e1c12"), lin("#6b4528"), None, 0.30); dk = smooth(lin("#1d120b"), 0.35); q0 = lambda p: super_ball((p - V(0, 0.10, 0.02)) * V(1.06, 1.18, 1.03), 0.462, 3.6) * 0.85
-    for s in (-1, 1): pn = k.part(pivot=(s * 0.10, 0.42, 0.28), axis=(0.55, 0, -s * 1.0), angle=20, move=(0, 0, 0.02), start=0.0, end=0.9); k.sculpt(lambda p, s=s: smax(smax(q0(p), -s * p[:, 0] + 0.003, 0.012), smax(-0.16 - p[:, 2], -0.20 - p[:, 1], 0.02), 0.02), None, cs, tris=420, part=pn, voxel=0.0095)
+    for s in (-1, 1): pn = k.part(pivot=(s * 0.12, -0.18, 0.20), axis=(0.55, 0, -s * 1.0), angle=24, move=(0, 0, 0.02), start=0.0, end=0.9); k.sculpt(lambda p, s=s: smax(smax(q0(p), -s * p[:, 0] + 0.003, 0.012), smax(-0.16 - p[:, 2], -0.20 - p[:, 1], 0.02), 0.02), None, cs, tris=420, part=pn, voxel=0.0095)
     k.ball((0, 0.10, -0.03), (0.38, 0.35, 0.37), dk, seg=14); k.sculpt(lambda p: super_ball((p - V(0, -0.23, -0.05)) * V(1.15, 1.7, 1.2), 0.40, 3.0) * 0.8, lambda p: 0.014 * (vnoise(p, 34, 3) - 0.5), beetle_shell(lin("#3a2416"), lin("#7d5330"), None, 0.35, seam=False), tris=420, voxel=0.0095)
     k.tube([(0, -0.36, -0.02), (0, -0.45, -0.02), (0, -0.50, -0.14), (0, -0.515, -0.30)], [0.105, 0.085, 0.060, 0.066], dk, ring=9, steps=8)
     for s in (-1, 1):

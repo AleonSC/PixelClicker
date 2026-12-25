@@ -29,9 +29,9 @@ def dragon(count):
     def make(k):
         n = M("Amber"); e = n.edge(0.10); r = n.math("SQRT", n.add(n.mul(n.x, n.x), n.add(n.mul(n.y, n.y), n.mul(n.z, n.z)))); d = n.frac(n.mul(n.add(n.add(n.x, n.mul(n.y, 0.8)), n.mul(n.z, 0.9)), 1.25)); f = n.fbm(2.4, 4, 0.55, distort=1.4); s = n.mul(n.add(n.mul(n.range(d, 0.10, 0.18), n.range(d, 0.30, 0.34, 1, 0)), n.mul(n.range(d, 0.39, 0.42), n.range(d, 0.47, 0.49, 1, 0))), 0.55)
         c = n.mix(n.mix(lin("#ff8a12"), lin("#ffc04a"), f), lin("#ffe2a0"), n.max(n.mul(e, 0.85), s)); m = n.done(c, 0, 0.03, n.mix((0.16, 0.055, 0.004), (0.55, 0.26, 0.04), e), n.bump(f, 0.05, 0.01), n.add(n.add(0.26, n.mul(f, 0.10)), n.max(n.mul(e, 0.45), n.mul(s, 0.45)))); k.box((0, 0, 0), (1, 1, 1), m, 0.085, low_seg=2, shell=True)
-        red = polished(lin("#7a0d06"), lin("#d3260f"), lin("#ff8a5c"), 0.15, 0.30); size = 0.185 if count < 5 else 0.150
+        red = polished(lin("#a00c06"), lin("#ee1c0a"), lin("#ff7a5c"), 0.15, 0.75); size = 0.20 if count < 5 else 0.165
         for i, (x, y) in enumerate(STARS[count]): k.box((x, y, 0.16 + 0.05 * math.sin(i * 2.1)), (size,) * 3, red, 0.022, turn=(14 * math.sin(i * 1.7), 14 * math.cos(i * 2.3), 45 if count == 1 else 20 * math.sin(i * 3.1 + 1)))
-        k.ball((0, 0, -0.18), (0.30, 0.30, 0.18), smooth(lin("#ff9a1e"), 0.6, emit=(0.50, 0.17, 0.01)), seg=12); g = smooth((1, 0.85, 0.5), 0.2, emit=(1.0, 0.62, 0.20))
+        k.ball((0, 0, -0.22), (0.33, 0.33, 0.14), smooth(lin("#ffc83c"), 0.6, emit=(0.60, 0.30, 0.03)), seg=12); g = smooth((1, 0.85, 0.5), 0.2, emit=(1.0, 0.62, 0.20))
         for i in range(12): k.ball(k.rng.uniform(-0.38, 0.38, 3), k.rng.uniform(0.007, 0.014), g, seg=4)
     make.__doc__ = f"Amber glass with {count} small red cube(s) inside."; return make
 for _i in range(1, 8): block(f"DragonCube{_i}", size=512, see=True, flat=True, glow=(0.9, 0.9))(dragon(_i))
@@ -122,15 +122,19 @@ def snitch(k):
 
 @block("GoldenAxe", glow=(0.8, 0.8), ao=0.6)
 def axe(k):
-    """Big Tim's golden axe, sunk in a chopping block."""
+    """Big Tim's golden axe, lying across a chopping block (seen from above it shows its whole shape)."""
     import blocks_wood as bw
     n = M("Stump"); r = n.math("SQRT", n.add(n.mul(n.x, n.x), n.mul(n.y, n.y))); top = n.attr("top"); w = n.fbm(4, 4); ring = n.range(n.sin(n.add(n.mul(r, 120), n.mul(w, 9))), -0.3, 0.9); a = n.math("ARCTAN2", n.y, n.x); ck = n.mul(n.range(n.abs(n.sin(n.add(n.mul(a, 4), n.mul(w, 5)))), 0, 0.05, 1, 0), n.range(r, 0.08, 0.4)); f = n.fbm(1.0, 5, 0.7, (17, 17, 3.0)); fi = n.fbm(1.0, 3, 0.7, (80, 80, 9)); face = n.mix(n.mix(lin("#e0b27a"), lin("#a06a38"), n.mul(ring, 0.65)), lin("#4a2b14"), n.mul(ck, 0.8)); bark = n.ramp(n.add(n.mul(f, 0.8), n.mul(fi, 0.25)), [(0.3, lin("#22150c")), (0.52, lin("#573a24")), (0.8, lin("#94704c"))]); m = n.done(n.mix(bark, face, top), 0, 0.8, normal=n.bump(n.mix(f, n.mul(ring, 0.3), top), 0.8, 0.012))
-    def base(p): q = np.concatenate([p[:, :2], p[:, 2:] * 0], 1); return smax(smax(super_ball(q, 0.470, 4.0), np.abs(p[:, 2] + 0.13) - 0.355, 0.02), 0.022 - sd_line(p, (-0.42, -0.02, 0.24), (0.30, -0.02, 0.24), 0.0) if False else -1.0 * (sd_box(p, (0.30, 0.012, 0.05), 0.004, (-0.10, 0.02, 0.23))), 0.005)
+    def base(p): return smax(super_ball(np.concatenate([p[:, :2], p[:, 2:] * 0], 1), 0.470, 4.0), np.abs(p[:, 2] + 0.07) - 0.42, 0.02)
     bk = lambda p: smoothstep(0.445, 0.460, super_ball(np.concatenate([p[:, :2], p[:, 2:] * 0], 1), 0, 4.0)); fr = lambda p: 1 - np.abs(2 * fbm(np.stack([np.cos(np.arctan2(p[:, 1], p[:, 0])), np.sin(np.arctan2(p[:, 1], p[:, 0])), p[:, 2] * 0.45], -1), 4.5, 4, 3) - 1)
-    k.sculpt(base, lambda p: bk(p) * (0.08 * fr(p) - 0.055), m, lambda v: dict(top=smoothstep(0.20, 0.215, v[:, 2]) * (1 - bk(v) * 0.7)), tris=700, voxel=0.0095); au = GOLD(0.15, 0.16)
-    def head(p):        # the blade: a fan in the x-z plane, thin at its edge, bitten into the wood
-        q = (p - V(-0.02, 0.02, 0.0)) ; x, y, z = q[:, 0], np.abs(q[:, 1]), q[:, 2]; t = np.clip((0.50 - z) / 0.32, 0, 1); half = 0.095 + 0.20 * t ** 1.7; arc = length(np.stack([x, z - 0.52], -1)) - 0.335; return smax(smax(np.abs(x + 0.0) - half, np.maximum(arc, z - 0.505), 0.012), y - (0.062 * (1 - t) + 0.006), 0.008) * 0.8
-    k.sculpt(head, lambda p: -0.006 * smoothstep(0.010, 0.004, np.abs(length(np.stack([p[:, 0] + 0.02, p[:, 2] - 0.52], -1)) - 0.27)), au, tris=360, voxel=0.0075); wood = timber(lin("#7a4a22"), lin("#3a1f0c"), 1, 0.45); k.tube([(-0.02, -0.12, 0.44), (-0.02, 0.10, 0.445), (0.0, 0.30, 0.46), (0.02, 0.49, 0.485)], [0.044, 0.042, 0.038, 0.046], wood, ring=8, steps=7); k.turn([(0.0, 0.03), (0.052, 0.024), (0.060, 0.0), (0.054, -0.03)], (-0.02, -0.13, 0.44), (0, -1, 0), au, seg=10); k.turn([(0.050, -0.03), (0.056, 0.0), (0.050, 0.03)], (0.012, 0.42, 0.476), (0.1, 1, 0.12), au, seg=10)
+    k.sculpt(base, lambda p: bk(p) * (0.08 * fr(p) - 0.055), m, lambda v: dict(top=smoothstep(0.335, 0.348, v[:, 2]) * (1 - bk(v) * 0.7)), tris=700, voxel=0.0095); au = GOLD(0.15, 0.16)
+    a, b = np.array([0.7071, 0.7071, 0.0]), np.array([0.7071, -0.7071, 0.0]); mid = np.array([0.13, 0.13, 0.415])   # (a = along the handle, b = where the blade points)
+    def head(p):        # the blade: a fan that gets thin at its round edge
+        q = p - mid; u, v, z = q @ a, q @ b, np.abs(q[:, 2]); t = np.clip((v - 0.03) / 0.30, 0, 1); half = 0.088 + 0.19 * t ** 1.7; arc = length(np.stack([u, v - 0.02], -1)) - 0.345
+        return smax(smax(np.abs(u) - half, np.maximum(arc, -0.13 - v), 0.012), z - (0.058 * (1 - t) + 0.010), 0.008) * 0.8
+    k.sculpt(head, lambda p: -0.007 * smoothstep(0.011, 0.004, np.abs(length(np.stack([(p - mid) @ a, (p - mid) @ b - 0.02], -1)) - 0.275)), au, tris=420, voxel=0.0075); wood = timber(lin("#7a4a22"), lin("#3a1f0c"), 1, 0.45)
+    at = lambda t, z=0.0: mid + a * t + [0, 0, z]; k.tube([at(0.15), at(-0.10), at(-0.35, -0.008), at(-0.66, 0.0)], [0.044, 0.042, 0.038, 0.048], wood, ring=8, steps=7)
+    k.turn([(0.0, 0.035), (0.052, 0.028), (0.060, 0.0), (0.054, -0.03)], at(0.15), a, au, seg=10); k.turn([(0.050, -0.035), (0.058, 0.0), (0.050, 0.035)], at(-0.60), a, au, seg=10)
 
 @block("MarketCharm", glow=(1.0, 1.0), see=False, ao=0.6)
 def charm(k):
