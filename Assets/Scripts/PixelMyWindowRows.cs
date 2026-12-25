@@ -107,7 +107,6 @@ public partial class PixelMyWindow
         GameObject track = new GameObject("Bar", typeof(RectTransform), typeof(Image));
         track.transform.SetParent(parent, false);
         track.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.08f, 1f);
-        PixelUIKit.StyleBox(track.GetComponent<Image>(), true);
         RectTransform tr = track.GetComponent<RectTransform>();
         tr.anchorMin = new Vector2(0f, 0f); tr.anchorMax = new Vector2(1f, 0f); tr.pivot = new Vector2(0.5f, 0f);
         tr.offsetMin = new Vector2(10f, bottom); tr.offsetMax = new Vector2(-10f, bottom + height);
@@ -115,6 +114,7 @@ public partial class PixelMyWindow
         fill.transform.SetParent(track.transform, false);
         Image fi = fill.GetComponent<Image>();
         fi.color = barColor;
+        PixelUIKit.StyleProgress(track.GetComponent<Image>(), fi);
         RectTransform fr = fill.GetComponent<RectTransform>();
         fr.anchorMin = Vector2.zero; fr.anchorMax = new Vector2(0f, 1f);
         fr.offsetMin = new Vector2(2f, 2f); fr.offsetMax = new Vector2(-2f, -2f);

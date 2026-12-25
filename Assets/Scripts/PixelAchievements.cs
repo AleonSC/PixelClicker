@@ -742,7 +742,7 @@ public class PixelAchievements : MonoBehaviour, IPixelDatabaseSource
         popupImage = panel.GetComponent<Image>();
         popupImage.color = popupColor;
         popupImage.raycastTarget = true;   // the popup can be held and moved (and the click does not reach the cube behind it)
-        PixelUIKit.StyleBox(popupImage);
+        PixelUIKit.StyleTip(popupImage);
         popupGroup = panel.GetComponent<CanvasGroup>();
         popupGroup.blocksRaycasts = true;
 

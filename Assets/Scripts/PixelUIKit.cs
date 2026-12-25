@@ -7,6 +7,7 @@ using UnityEngine.UI;
 /// Small shared helpers for the code-built UI (canvas, event system, text, buttons), so every UI script
 /// builds things the same way instead of carrying its own copy.
 /// Part files: PixelUIKitWindows.cs (the window builder CreateWindow, FitBesideShop), PixelUIKitControls.cs (drop-downs, input fields, scroll views / bars, tick boxes, sliders).
+/// How everything LOOKS: the Style... calls below put a PixelUISkin on the Image (drawn by PixelUISkinShapes.cs; table in docs/systems/PixelUIKit.md).
 /// Also here: tooltips (PlaceTooltip, CreateTipBox), info badges, hold-to-use buttons (AddHoldAction), bottom progress bars (CreateBottomBar).
 /// </summary>
 public static partial class PixelUIKit
@@ -63,7 +64,7 @@ public static partial class PixelUIKit
     }
 
     /// <summary>
-    /// The box of a window's HOVER TOOLTIP (Pixel Guide, Skills): a dark rounded box with a 22pt rich-text label at its top left, hidden until used.
+    /// The box of a window's HOVER TOOLTIP (Pixel Guide, Skills): a dark glowing box (StyleTip) with a 22pt rich-text label at its top left, hidden until used.
     /// Returns the box's rect (centre-anchored, pivot top left - size it and place it with <see cref="PlaceTooltip"/>); 'text' is its label.
     /// </summary>
     public static RectTransform CreateTipBox(TMP_FontAsset font, Transform parent, string objectName, Color textColor, out TMP_Text text)
@@ -71,9 +72,9 @@ public static partial class PixelUIKit
         GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(Image));
         go.transform.SetParent(parent, false);
         Image bg = go.GetComponent<Image>();
-        bg.color = new Color(0.05f, 0.05f, 0.08f, 0.97f);
+        bg.color = new Color(0.05f, 0.055f, 0.09f, 0.98f);
         bg.raycastTarget = false;
-        StyleBox(bg);
+        StyleTip(bg);
         RectTransform box = go.GetComponent<RectTransform>();
         box.anchorMin = box.anchorMax = new Vector2(0.5f, 0.5f);
         box.pivot = new Vector2(0f, 1f);
@@ -198,6 +199,7 @@ public static partial class PixelUIKit
         StyleButton(image);
         go.GetComponent<Button>().targetGraphic = image;
         go.GetComponent<Button>().onClick.AddListener(() => PixelAudio.Play("ui_click"));
+        go.AddComponent<PixelButtonPulse>();   // lights up under the mouse, sends out a ring when clicked
 
         TMP_Text text = CreateText(font, go.transform, "Label", label, labelSize, TextAlignmentOptions.Center,
                                    FontStyles.Bold, labelColor);
@@ -224,19 +226,9 @@ public static partial class PixelUIKit
         return b;
     }
 
-    private static Sprite buttonSprite;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetButtonStatics() { buttonSprite = null; boxSprite = null; insetSprite = null; }
-
-    /// <summary>
-    /// A grey-scale 9-sliced button sprite (drawn once in code; it takes the button's colour as a tint): rounded corners, a dark outline,
-    /// a vertical light-to-dark gradient and a bright strip just inside the top edge, so a button reads as a raised key.
-    /// </summary>
     private const string PrefUiColor = "PixelClicker.Setting.UiColor", PrefUiHue = "PixelClicker.Setting.UiHue", PrefUiSat = "PixelClicker.Setting.UiSat";
     private static int uiColorCache = -1;
     private static float uiHueCache = -1f, uiSatCache = -1f;
-    private static readonly System.Collections.Generic.Dictionary<Color32, Sprite> windowSprites = new System.Collections.Generic.Dictionary<Color32, Sprite>();
     private struct WindowEntry { public Image image; public Color color; public bool themed; public WindowShade shade; }
     private static readonly System.Collections.Generic.List<WindowEntry> windowImages = new System.Collections.Generic.List<WindowEntry>();
 
@@ -303,7 +295,7 @@ public static partial class PixelUIKit
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetWindowStatics() { buttonImages.Clear(); buttonColorCache = -1; buttonHueCache = -1f; buttonSatCache = -1f; uiColorCache = -1; uiHueCache = -1f; uiSatCache = -1f; windowSprites.Clear(); windowImages.Clear(); }
+    private static void ResetWindowStatics() { buttonImages.Clear(); buttonColorCache = -1; buttonHueCache = -1f; buttonSatCache = -1f; uiColorCache = -1; uiHueCache = -1f; uiSatCache = -1f; windowImages.Clear(); }
 
     /// <summary>A window colour with the player's UI hue applied (dark colours stay dark but pick up a clear tint).</summary>
     public static Color Tinted(Color c)
@@ -316,8 +308,8 @@ public static partial class PixelUIKit
     }
 
     /// <summary>
-    /// Gives a window's background image its colour: a rounded 9-slice frame (soft vertical gradient, a bright
-    /// rim and a little glow bleeding inward, the colour baked into the sprite) - otherwise a flat colour as before. Remembered, so changing
+    /// Gives a window's background image the window look (PixelUISkin): a deep gradient in 'color', a glowing rim running from the theme's first
+    /// accent colour to its second, and a drop shadow. The Image itself turns white - only its opacity counts from here on. Remembered, so changing
     /// the UI colour in Settings recolours every open window at once.
     /// </summary>
     public static void StyleWindow(Image image, Color color)
@@ -339,22 +331,13 @@ public static partial class PixelUIKit
     private static void ApplyWindow(Image image, Color color)
     {
         Color body = Tinted(color);
-        Color32 key = body;
-        if (!windowSprites.TryGetValue(key, out Sprite sprite) || sprite == null)
-        {
-            sprite = BuildWindowSprite(body);
-            windowSprites[key] = sprite;
-        }
-        image.sprite = sprite;
-        image.type = Image.Type.Sliced;
         image.color = new Color(1f, 1f, 1f, body.a);
+        PixelUISkin.Apply(image, SkinKind.Window).Body = body;
     }
 
     /// <summary>Re-applies the window colour to every window that has been built (after the UI colour changed).</summary>
     public static void RefreshWindows()
     {
-        System.Collections.Generic.List<Sprite> old = new System.Collections.Generic.List<Sprite>(windowSprites.Values);
-        windowSprites.Clear();
         for (int i = windowImages.Count - 1; i >= 0; i--)
         {
             if (windowImages[i].image == null) { windowImages.RemoveAt(i); continue; }
@@ -362,83 +345,44 @@ public static partial class PixelUIKit
             if (e.themed) { e.color = PixelUITheme.ColorOf(e.shade); windowImages[i] = e; }   // (the theme colour may have changed)
             ApplyWindow(e.image, e.color);
         }
-        foreach (Sprite sp in old) if (sp != null) { if (sp.texture != null) Object.Destroy(sp.texture); Object.Destroy(sp); }
     }
-
-    private static Sprite BuildWindowSprite(Color body)
-    {
-        const int n = 64;
-        const float r = 18f;
-        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "Window Frame", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-        float c = (n - 1) * 0.5f;
-        Color rim = UiColorOn ? Color.HSVToRGB(UiHue, 0.55f, 1f) : new Color(0.45f, 0.85f, 1f, 1f);
-        Color edge = Color.Lerp(body, rim, 0.8f);   // the glowing rim
-        Color[] px = new Color[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float qx = Mathf.Max(Mathf.Abs(x - c) - (c - r), 0f), qy = Mathf.Max(Mathf.Abs(y - c) - (c - r), 0f);
-                float d = Mathf.Sqrt(qx * qx + qy * qy) - r;
-                float depth = -d;
-                float t = y / (float)(n - 1);
-                Color col = Color.Lerp(body * 0.8f, body * 1.25f, t);                    // lighter towards the top
-                col.a = 1f;
-                if (depth < 2f) col = Color.Lerp(edge, col, Mathf.Clamp01((depth - 1.2f) / 0.8f));                  // the bright rim
-                else if (depth < 4.5f) col = Color.Lerp(col, edge, 0.35f * (1f - (depth - 2f) / 2.5f));            // its glow bleeding inward
-                col.a = Mathf.Clamp01(0.5f - d);
-                px[y * n + x] = col;
-            }
-        tex.SetPixels(px);
-        tex.Apply(false, true);
-        return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(26, 26, 26, 26));
-    }
-
-    private static Sprite boxSprite, insetSprite;
 
     /// <summary>
-    /// Gives a list row / card background a softly rounded, gently shaded look with a thin lighter rim (a raised box). With 'inset' the
-    /// shading is reversed (darker at the top, lighter rim at the bottom): a sunken frame, used round the 3D pictures. 
+    /// Gives a list row / card background the box look: softly rounded and shaded with a hairline rim (a raised card). With 'inset' it is
+    /// sunken instead (darker at the top, light along the bottom): text fields, slots, the frames round the 3D pictures.
     /// </summary>
-    public static void StyleBox(Image image, bool inset = false)
+    public static void StyleBox(Image image, bool inset = false) { if (image != null) PixelUISkin.Apply(image, inset ? SkinKind.Inset : SkinKind.Box); }
+
+    /// <summary>
+    /// The look of a TOOLTIP or pop-up: like a small window (glowing accent rim, shadow), but in the image's own colour - so code that changes that colour
+    /// later (a pop-up blinking gold) keeps working.
+    /// </summary>
+    public static void StyleTip(Image image) { if (image != null) PixelUISkin.Apply(image, SkinKind.Tip); }
+
+    /// <summary>
+    /// The look of a PROGRESS BAR: a sunken trough with round ends and a glowing, round-ended fill in the fill's own colour. Only the look: place,
+    /// size and colour both as before. Either may be null.
+    /// </summary>
+    public static void StyleProgress(Image track, Image fill)
     {
-        if (image == null) return;
-        image.sprite = inset ? InsetSprite() : BoxSprite();
-        image.type = Image.Type.Sliced;
+        if (track != null) PixelUISkin.Apply(track, SkinKind.Track);
+        if (fill != null) PixelUISkin.Apply(fill, SkinKind.Bar);
     }
 
-    private static Sprite BoxSprite() { if (boxSprite == null) boxSprite = BuildBoxSprite(false); return boxSprite; }
-    private static Sprite InsetSprite() { if (insetSprite == null) insetSprite = BuildBoxSprite(true); return insetSprite; }
+    /// <summary>Only light spreading out from the image's edges, in its colour: for something that sits behind a card and makes it glow.</summary>
+    public static void StyleGlow(Image image) { if (image != null) PixelUISkin.Apply(image, SkinKind.Glow); }
 
-    private static Sprite BuildBoxSprite(bool inset)
-    {
-        const int n = 32;
-        const float r = 8f;
-        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = inset ? "Inset Box" : "Box", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-        float c = (n - 1) * 0.5f;
-        Color[] px = new Color[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float qx = Mathf.Max(Mathf.Abs(x - c) - (c - r), 0f), qy = Mathf.Max(Mathf.Abs(y - c) - (c - r), 0f);
-                float d = Mathf.Sqrt(qx * qx + qy * qy) - r;
-                float depth = -d;
-                float t = y / (float)(n - 1);                       // 0 bottom, 1 top
-                float shade = inset ? Mathf.Lerp(1.1f, 0.78f, t) : Mathf.Lerp(0.8f, 1.08f, t);
-                if (depth < 1.6f) shade = inset ? Mathf.Lerp(1.5f, 0.5f, t) : Mathf.Lerp(0.55f, 1.55f, t);   // a thin rim: light on the lit side
-                else if (depth < 3.2f) shade *= inset ? 0.9f : 1f;
-                float a = Mathf.Clamp01(0.5f - d);
-                px[y * n + x] = new Color(shade, shade, shade, a);
-            }
-        tex.SetPixels(px);
-        tex.Apply(false, true);
-        return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(12, 12, 12, 12));
-    }
+    /// <summary>A hollow glowing frame in the image's colour (PixelHighlight).</summary>
+    public static void StyleFrame(Image image) { if (image != null) PixelUISkin.Apply(image, SkinKind.Frame); }
 
-    /// <summary>Gives a button's background image the bevelled look and registers it for the custom button colour (role Custom: its own colour; SetRole gives it a role).</summary>
+    /// <summary>A thin line running from the theme's first accent colour to its second, fading out at both ends (the image's opacity = its strength).</summary>
+    public static void StyleLine(Image image) { if (image != null) PixelUISkin.Apply(image, SkinKind.Line); }
+
+    /// <summary>Gives a button's background image the button look (gradient, lit rim, a glow when its colour is vivid) and registers it for the custom button colour (role Custom: its own colour; SetRole gives it a role).</summary>
     public static void StyleButton(Image image)
     {
         if (image == null) return;
-        StyleButtonLook(image);
+        PixelUISkin.Apply(image, SkinKind.Button);
         Color baseColor = image.color;
         Color applied = ButtonTinted(baseColor, ButtonRole.Custom);
         if (ButtonColorOn) image.color = applied;
@@ -447,13 +391,8 @@ public static partial class PixelUIKit
         if (buttonImages.Count > 600) buttonImages.RemoveAll(e => e.image == null);
     }
 
-    /// <summary>Only the bevelled button LOOK, for things that are not buttons (a colour swatch, a progress trough, a list row): never recoloured by the custom button colour.</summary>
-    public static void StyleButtonLook(Image image)
-    {
-        if (image == null) return;
-        image.sprite = ButtonSprite();
-        image.type = Image.Type.Sliced;
-    }
+    /// <summary>A COLOUR CHIP (a swatch, a sample): softly shaded with a lit rim, nothing outside its edge and its colour left as it is; never recoloured by the custom button colour.</summary>
+    public static void StyleButtonLook(Image image) { if (image != null) PixelUISkin.Apply(image, SkinKind.Swatch); }
 
     /// <summary>Puts a button in a role (also to switch it later: a tab turning Selected and back to Neutral). Its colour then always comes from PixelUITheme.</summary>
     public static void SetRole(Button button, ButtonRole role) { if (button != null) SetRole(button.targetGraphic as Image ?? button.GetComponent<Image>(), role); }
@@ -548,34 +487,6 @@ public static partial class PixelUIKit
             e.applied = target;
             buttonImages[i] = e;
         }
-    }
-
-    private static Sprite ButtonSprite()
-    {
-        if (buttonSprite != null) return buttonSprite;
-        const int n = 48;
-        const float r = 10f;
-        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "Button", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-        float c = (n - 1) * 0.5f;
-        Color[] px = new Color[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float qx = Mathf.Max(Mathf.Abs(x - c) - (c - r), 0f), qy = Mathf.Max(Mathf.Abs(y - c) - (c - r), 0f);
-                float d = Mathf.Sqrt(qx * qx + qy * qy) - r;                   // < 0 inside the rounded rectangle
-                float alpha = Mathf.Clamp01(0.5f - d);
-                float depth = -d;                                              // distance in from the edge
-                float t = y / (float)(n - 1);                                  // 0 bottom, 1 top
-                float shade = Mathf.Lerp(0.7f, 1f, t);
-                if (depth < 2.2f) shade = Mathf.Lerp(0.42f, shade, Mathf.Clamp01(depth - 1f));          // the dark outline
-                else if (depth < 5f && t > 0.5f) shade = Mathf.Min(1.25f, shade + 0.22f * (1f - (depth - 2.2f) / 2.8f));   // the light strip under the top edge
-                else if (depth < 4f && t < 0.35f) shade *= 0.88f;                                       // a slightly darker lip at the bottom
-                px[y * n + x] = new Color(Mathf.Clamp01(shade), Mathf.Clamp01(shade), Mathf.Clamp01(shade), alpha);
-            }
-        tex.SetPixels(px);
-        tex.Apply(false, true);
-        buttonSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(14, 14, 14, 14));
-        return buttonSprite;
     }
 
     /// <summary>Shows a label in capitals (a style, so the text itself and later changes stay as written).</summary>
@@ -868,7 +779,6 @@ public static partial class PixelUIKit
         Image trackImage = track.GetComponent<Image>();
         trackImage.color = new Color(0.05f, 0.05f, 0.08f, 1f);
         trackImage.raycastTarget = false;
-        StyleBox(trackImage, true);
         RectTransform tr = track.GetComponent<RectTransform>();
         tr.anchorMin = new Vector2(0f, 0f);
         tr.anchorMax = new Vector2(1f, 0f);
@@ -881,6 +791,7 @@ public static partial class PixelUIKit
         Image fillImage = fillGo.GetComponent<Image>();
         fillImage.color = fillColor;
         fillImage.raycastTarget = false;
+        StyleProgress(trackImage, fillImage);
         fill = fillGo.GetComponent<RectTransform>();
         fill.anchorMin = Vector2.zero;
         fill.anchorMax = new Vector2(0f, 1f);

@@ -468,6 +468,7 @@ public class PixelTimeStop : MonoBehaviour
         GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
         fill.transform.SetParent(back.transform, false);
         fillImage = fill.GetComponent<Image>();
+        PixelUIKit.StyleProgress(back.GetComponent<Image>(), fillImage);
         fillRect = fill.GetComponent<RectTransform>();
         fillRect.anchorMin = Vector2.zero;
         fillRect.anchorMax = Vector2.one;

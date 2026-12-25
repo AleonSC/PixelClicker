@@ -402,7 +402,7 @@ public partial class PixelShop
             GameObject sw = new GameObject("Swatch " + i, typeof(RectTransform), typeof(Image));
             sw.transform.SetParent(strip.root, false);
             strip.swatches[i] = sw.GetComponent<Image>();
-            PixelUIKit.StyleBox(strip.swatches[i]);
+            PixelUIKit.StyleButtonLook(strip.swatches[i]);
             strip.swatches[i].raycastTarget = false;
             strip.numbers[i] = CreateText(strip.root, "Number " + i, "", fontSize, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
             strip.numbers[i].richText = true;

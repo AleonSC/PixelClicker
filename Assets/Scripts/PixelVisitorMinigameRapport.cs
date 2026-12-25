@@ -141,6 +141,7 @@ public abstract partial class PixelVisitorMinigame
             fill.offsetMin = new Vector2(2f, 2f); fill.offsetMax = new Vector2(-2f, -2f);
             m.fills[i] = fill;
             m.fillImages[i] = fill.GetComponent<Image>();
+            PixelUIKit.StyleProgress(track.GetComponent<Image>(), m.fillImages[i]);
             m.names[i] = MeterText(font, inner, "Name " + (i + 1), 15f, FontStyles.Normal, TextAlignmentOptions.Center);
             SellPlace(m.names[i].rectTransform, 48f, 22f, x0, x1);
             PixelUIKit.SetText(m.names[i], r.StepNameAt(i + 1));

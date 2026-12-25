@@ -592,6 +592,7 @@ public class PixelCombo : MonoBehaviour
         barFill = fillGo.GetComponent<Image>();
         barFill.color = barColor;
         barFill.raycastTarget = false;
+        PixelUIKit.StyleProgress(bar.GetComponent<Image>(), barFill);
         barFillRect = fillGo.GetComponent<RectTransform>();
         barFillRect.anchorMin = Vector2.zero;
         barFillRect.anchorMax = Vector2.one;

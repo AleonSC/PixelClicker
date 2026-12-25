@@ -215,7 +215,7 @@ public partial class PixelPauseMenu
             Image bg = box.GetComponent<Image>();
             bg.color = new Color(0.05f, 0.06f, 0.09f, 0.96f);
             bg.raycastTarget = false;
-            PixelUIKit.StyleBox(bg);
+            PixelUIKit.StyleTip(bg);
             settingTipRect = box.GetComponent<RectTransform>();
             settingTipRect.anchorMin = settingTipRect.anchorMax = new Vector2(0.5f, 0.5f);
             settingTipLabel = MakeText(box.transform, "Text", "", rowFontSize * 0.6f, FontStyles.Normal);

@@ -203,11 +203,11 @@ public partial class PixelSkills
         AddXpTip(track, () => Find(TrainingId));   // hover the header's XP bar: the XP box of the skill in training
         Image trackImage = track.GetComponent<Image>();
         trackImage.color = new Color(0.05f, 0.05f, 0.08f, 1f);
-        PixelUIKit.StyleBox(trackImage, true);
         Place(track.GetComponent<RectTransform>(), 0f, 1f, 1f, 1f, new Vector2(30f, -(header + 98f)), new Vector2(-30f, -(header + 72f)));
         GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
         fill.transform.SetParent(track.transform, false);
         fill.GetComponent<Image>().color = new Color(0.3f, 0.8f, 0.45f, 1f);
+        PixelUIKit.StyleProgress(trackImage, fill.GetComponent<Image>());
         headerFill = fill.GetComponent<RectTransform>();
         headerFill.anchorMin = new Vector2(0f, 0f);
         headerFill.anchorMax = new Vector2(0f, 1f);
@@ -771,6 +771,7 @@ public partial class PixelSkills
         fill.transform.SetParent(track.transform, false);
         c.barFill = fill.GetComponent<Image>();
         c.barFill.raycastTarget = false;
+        PixelUIKit.StyleProgress(track.GetComponent<Image>(), c.barFill);
         RectTransform fr = fill.GetComponent<RectTransform>();
         fr.anchorMin = Vector2.zero;
         fr.anchorMax = new Vector2(0f, 1f);

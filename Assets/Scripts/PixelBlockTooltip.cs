@@ -143,9 +143,9 @@ public class PixelBlockTooltip : MonoBehaviour
         glowObject.transform.SetParent(card, false);
         glow = glowObject.GetComponent<Image>();
         glow.raycastTarget = false;
-        PixelUIKit.StyleBox(glow, true);
+        PixelUIKit.StyleGlow(glow);
         RectTransform gr = glow.rectTransform;
-        gr.anchorMin = Vector2.zero; gr.anchorMax = Vector2.one; gr.offsetMin = new Vector2(-9f, -9f); gr.offsetMax = new Vector2(9f, 9f);
+        gr.anchorMin = Vector2.zero; gr.anchorMax = Vector2.one; gr.offsetMin = new Vector2(-3f, -3f); gr.offsetMax = new Vector2(3f, 3f);
 
         // The window body clips the shine sweep.
         GameObject bodyObject = new GameObject("Body", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
@@ -158,7 +158,9 @@ public class PixelBlockTooltip : MonoBehaviour
         accent = NewImage(body.transform, "Accent");
         accent.rectTransform.anchorMin = new Vector2(0f, 1f); accent.rectTransform.anchorMax = new Vector2(1f, 1f);
         accent.rectTransform.pivot = new Vector2(0.5f, 1f);
-        accent.rectTransform.sizeDelta = new Vector2(0f, 7f);
+        accent.rectTransform.sizeDelta = new Vector2(-44f, 5f);   // (clear of the rounded corners)
+        accent.rectTransform.anchoredPosition = new Vector2(0f, -3f);
+        PixelUIKit.StyleProgress(null, accent);
 
         iconFrame = NewImage(body.transform, "IconFrame");
         PixelUIKit.StyleBox(iconFrame, true);
@@ -193,11 +195,11 @@ public class PixelBlockTooltip : MonoBehaviour
 
         bar = NewImage(body.transform, "Bar");
         bar.color = new Color(0f, 0f, 0f, 0.55f);
-        PixelUIKit.StyleBox(bar, true);
         barRect = bar.rectTransform;
         barRect.anchorMin = barRect.anchorMax = new Vector2(0f, 1f); barRect.pivot = new Vector2(0f, 1f);
         barRect.sizeDelta = new Vector2(w - 40f, 26f);
         barFill = NewImage(bar.transform, "Fill");
+        PixelUIKit.StyleProgress(bar, barFill);
         barFill.rectTransform.anchorMin = Vector2.zero; barFill.rectTransform.anchorMax = new Vector2(0f, 1f);
         barFill.rectTransform.offsetMin = new Vector2(3f, 3f); barFill.rectTransform.offsetMax = new Vector2(-3f, -3f);
         barFill.rectTransform.pivot = new Vector2(0f, 0.5f);

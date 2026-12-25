@@ -152,13 +152,13 @@ public partial class PixelSkills
         track.transform.SetParent(trackerPanel.transform, false);
         Image trackImage = track.GetComponent<Image>();
         trackImage.color = new Color(0.05f, 0.05f, 0.08f, 1f);
-        PixelUIKit.StyleBox(trackImage, true);
         trackerBar = track.GetComponent<RectTransform>();
         AddXpTip(track, () => Find(TrainingId));   // hover the tracker's XP bar: the XP box (drags still move the tracker)
         GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
         fill.transform.SetParent(track.transform, false);
         fill.GetComponent<Image>().color = new Color(0.3f, 0.8f, 0.45f, 1f);
         fill.GetComponent<Image>().raycastTarget = false;
+        PixelUIKit.StyleProgress(trackImage, fill.GetComponent<Image>());
         trackerBarFill = fill.GetComponent<RectTransform>();
         trackerBarFill.anchorMin = Vector2.zero;
         trackerBarFill.anchorMax = new Vector2(0f, 1f);

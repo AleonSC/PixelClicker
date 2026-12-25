@@ -332,7 +332,7 @@ public partial class PixelPauseMenu
             Image bg = slotTip.GetComponent<Image>();
             bg.color = new Color(0.07f, 0.09f, 0.13f, 0.97f);
             bg.raycastTarget = false;
-            PixelUIKit.StyleBox(bg);
+            PixelUIKit.StyleTip(bg);
             GameObject shotGo = new GameObject("Screenshot", typeof(RectTransform), typeof(RawImage));
             shotGo.transform.SetParent(slotTip.transform, false);
             slotTipImage = shotGo.GetComponent<RawImage>();

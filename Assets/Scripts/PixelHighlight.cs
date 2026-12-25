@@ -76,7 +76,7 @@ public class PixelHighlight : MonoBehaviour
         go.transform.SetParent(canvasObject.transform, false);
         frame = go.GetComponent<Image>();
         frame.raycastTarget = false;
-        PixelUIKit.StyleBox(frame, true);
+        PixelUIKit.StyleFrame(frame);
         RectTransform r = frame.rectTransform;
         r.anchorMin = r.anchorMax = Vector2.zero;
         r.pivot = new Vector2(0.5f, 0.5f);

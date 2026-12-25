@@ -776,7 +776,7 @@ public partial class PixelTitleScreen : MonoBehaviour
             Image bg = lookTip.GetComponent<Image>();
             bg.color = new Color(0.05f, 0.07f, 0.12f, 0.95f);
             bg.raycastTarget = false;
-            PixelUIKit.StyleBox(bg);
+            PixelUIKit.StyleTip(bg);
             lookTipLabel = PixelUIKit.CreateText(font, lookTip.transform, "Text", "", Mathf.Max(16f, lookNameFontSize), TextAlignmentOptions.Center, FontStyles.Bold, Color.white);
             lookTipLabel.raycastTarget = false;
             PixelUIKit.Stretch(lookTipLabel.rectTransform);

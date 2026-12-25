@@ -26,7 +26,7 @@ public static partial class PixelUIKit
         root.GetComponent<RectTransform>().sizeDelta = size;
         Image rootImage = root.GetComponent<Image>();
         rootImage.color = boxColor;
-        StyleButton(rootImage);   // the closed box looks like a button (bevelled, rounded)
+        StyleButton(rootImage);   // the closed box looks like a button
 
         TMP_Text label = CreateText(font, root.transform, "Label", "", fontSize, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, textColor);
         label.richText = true;
@@ -154,6 +154,7 @@ public static partial class PixelUIKit
         dropdown.template = tr;
         dropdown.captionText = label;
         dropdown.itemText = itemLabel;
+        root.AddComponent<PixelButtonPulse>();      // lights up under the mouse like a button
         root.AddComponent<PixelDropdownScroll>();   // an opened list starts at the chosen entry instead of the top
         if (icons) { dropdown.captionImage = captionIcon; dropdown.itemImage = itemIcon; }
         if (escapeMasks) LetListEscapeMasks(dropdown);
@@ -373,13 +374,15 @@ public static partial class PixelUIKit
         scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
     }
 
-    /// <summary>The one look for every scroll bar: a slim rounded dark track with a lighter rounded handle.</summary>
+    /// <summary>The one look for every scroll bar: a slim dark track with a lighter handle, both with round ends.</summary>
     public static void StyleScrollBar(Image track, Image handle)
     {
-        if (track != null) { track.color = new Color(0.16f, 0.16f, 0.2f, 1f); StyleButton(track); }
+        // (StyleButton first: like every neutral button they follow the player's custom button colour)
+        if (track != null) { track.color = new Color(0.09f, 0.1f, 0.16f, 1f); StyleButton(track); }
         if (track != null && track.GetComponent<Scrollbar>() != null && track.GetComponent<PixelScrollBarFade>() == null)
             track.gameObject.AddComponent<PixelScrollBarFade>();   // every scroll bar fades away when not in use
-        if (handle != null) { handle.color = new Color(0.5f, 0.5f, 0.6f, 1f); StyleButton(handle); }
+        if (handle != null) { handle.color = new Color(0.42f, 0.5f, 0.74f, 1f); StyleButton(handle); }
+        StyleProgress(track, handle);
     }
 
     /// <summary>Width of every scroll bar (canvas units).</summary>
@@ -401,6 +404,7 @@ public static partial class PixelUIKit
         boxGo.transform.SetParent(parent, false);
         Image bg = boxGo.GetComponent<Image>();
         bg.color = boxColor;
+        StyleBox(bg, true);
         boxGo.GetComponent<RectTransform>().sizeDelta = new Vector2(size, size);
 
         GameObject tick = new GameObject("Tick", typeof(RectTransform), typeof(Image));
@@ -445,6 +449,7 @@ public static partial class PixelUIKit
         GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
         fill.transform.SetParent(fillArea.transform, false);
         fill.GetComponent<Image>().color = fillColor;
+        StyleProgress(bg.GetComponent<Image>(), fill.GetComponent<Image>());
         RectTransform fr = fill.GetComponent<RectTransform>();
         fr.anchorMin = Vector2.zero;
         fr.anchorMax = new Vector2(0f, 1f);
@@ -462,6 +467,7 @@ public static partial class PixelUIKit
         handle.transform.SetParent(slideArea.transform, false);
         Image hi = handle.GetComponent<Image>();
         hi.color = handleColor;
+        StyleProgress(null, hi);   // (a round-ended knob)
         RectTransform hr = handle.GetComponent<RectTransform>();
         hr.anchorMin = Vector2.zero;
         hr.anchorMax = new Vector2(0f, 1f);

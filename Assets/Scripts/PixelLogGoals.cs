@@ -32,12 +32,11 @@ public partial class PixelLog
         summary = null;
         if (withSummary)
         {
-            // A fancy progress bar: a rounded dark trough, a coloured fill with a lighter strip along its top, and the count centred over it.
+            // A fancy progress bar: a rounded dark trough, a glowing coloured fill, and the count centred over it.
             GameObject summaryBarGo = new GameObject("Summary Bar", typeof(RectTransform), typeof(Image));
             summaryBarGo.transform.SetParent(group.transform, false);
             Image trough = summaryBarGo.GetComponent<Image>();
             trough.color = new Color(0.07f, 0.07f, 0.1f, 1f);
-            PixelUIKit.StyleButtonLook(trough);   // (the button shape only: a progress trough must not take the custom button colour)
             RectTransform sr = summaryBarGo.GetComponent<RectTransform>();
             sr.anchorMin = new Vector2(0f, 1f);
             sr.anchorMax = new Vector2(1f, 1f);
@@ -50,20 +49,12 @@ public partial class PixelLog
             achievementSummaryFill = fillGo.GetComponent<Image>();
             achievementSummaryFill.color = achievementUnlockedColor;
             achievementSummaryFill.raycastTarget = false;
+            PixelUIKit.StyleProgress(trough, achievementSummaryFill);
             achievementSummaryFillRect = fillGo.GetComponent<RectTransform>();
             achievementSummaryFillRect.anchorMin = Vector2.zero;
             achievementSummaryFillRect.anchorMax = new Vector2(0f, 1f);
             achievementSummaryFillRect.offsetMin = new Vector2(4f, 4f);
             achievementSummaryFillRect.offsetMax = new Vector2(-4f, -4f);
-
-            GameObject shineGo = new GameObject("Shine", typeof(RectTransform), typeof(Image));
-            shineGo.transform.SetParent(fillGo.transform, false);
-            Image shine = shineGo.GetComponent<Image>();
-            shine.color = new Color(1f, 1f, 1f, 0.28f);
-            shine.raycastTarget = false;
-            RectTransform shr = shineGo.GetComponent<RectTransform>();
-            shr.anchorMin = new Vector2(0f, 0.5f); shr.anchorMax = Vector2.one;
-            shr.offsetMin = shr.offsetMax = Vector2.zero;
 
             summary = CreateText(summaryBarGo.transform, "Summary", "", rowFontSize * 0.8f,
                                  TextAlignmentOptions.Center, FontStyles.Bold, Color.white);
@@ -160,6 +151,7 @@ public partial class PixelLog
         GameObject go = new GameObject("Goal " + index, typeof(RectTransform), typeof(Image));
         go.transform.SetParent(goalsContent, false);
         go.GetComponent<Image>().color = achievementRowColor;
+        PixelUIKit.StyleBox(go.GetComponent<Image>());
         row.rect = go.GetComponent<RectTransform>();
         row.rect.anchorMin = new Vector2(0f, 1f);
         row.rect.anchorMax = new Vector2(1f, 1f);
@@ -172,6 +164,7 @@ public partial class PixelLog
         frame.transform.SetParent(go.transform, false);
         frame.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.6f);
         frame.GetComponent<Image>().raycastTarget = false;
+        PixelUIKit.StyleButtonLook(frame.GetComponent<Image>());
         RectTransform fr = frame.GetComponent<RectTransform>();
         fr.anchorMin = fr.anchorMax = fr.pivot = new Vector2(0f, 0.5f);
         fr.sizeDelta = new Vector2(boxSize, boxSize);
@@ -180,6 +173,7 @@ public partial class PixelLog
         inner.transform.SetParent(frame.transform, false);
         inner.GetComponent<Image>().color = new Color(0.05f, 0.05f, 0.08f, 1f);
         inner.GetComponent<Image>().raycastTarget = false;
+        PixelUIKit.StyleBox(inner.GetComponent<Image>(), true);
         RectTransform inr = inner.GetComponent<RectTransform>();
         inr.anchorMin = Vector2.zero; inr.anchorMax = Vector2.one;
         inr.offsetMin = new Vector2(3f, 3f); inr.offsetMax = new Vector2(-3f, -3f);

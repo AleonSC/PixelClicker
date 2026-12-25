@@ -149,7 +149,19 @@ public static partial class PixelUIKit
         WindowShade shade = kind == WindowKind.Tool ? WindowShade.ToolWindow : WindowShade.Window;
         PixelWindowParts w = CreateWindow(font, parent, objectName, title, size, PixelUITheme.ColorOf(shade), kind, onClose, prefKey, closeButton, headerHeight, false, pop);
         StyleWindow(w.Root.GetComponent<Image>(), shade);
+        DressHeader(w);
         return w;
+    }
+
+    /// <summary>The header of a styled window: the tinted band with its accent line, and the title a little spaced out with a soft light-to-blue gradient.</summary>
+    private static void DressHeader(PixelWindowParts w)
+    {
+        PixelUISkin skin = w.Root.GetComponent<PixelUISkin>();
+        if (skin != null) skin.SetHeader(string.IsNullOrEmpty(w.Title.text) ? 0f : w.HeaderHeight, true);
+        w.Title.characterSpacing = 4f;
+        w.Title.enableVertexGradient = true;   // (multiplies the title's own colour, so a coloured title keeps it)
+        Color low = new Color(0.72f, 0.84f, 1f, 1f);
+        w.Title.colorGradient = new VertexGradient(Color.white, Color.white, low, low);
     }
 
     // ---- The standard (docs/systems/WindowInventory.md, chosen 2026-10-18). One place: change a number here and every window follows. ----
@@ -226,6 +238,7 @@ public static partial class PixelUIKit
             }
         }
         w.FitTitle();
+        if (styled) DressHeader(w);
         return w;
     }
 

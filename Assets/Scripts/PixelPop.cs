@@ -7,7 +7,7 @@
 //   shrink under way; PixelPop.IsOpen(go) = shown and not closing. Open / close such windows through Show / Hide / IsOpen, not
 //   SetActive / activeSelf. Fit to screen: a fixed-size window (not stretched in x / y) that is bigger than the canvas between the
 //   black bars is scaled down by PixelPop.ComputeFit (UI scale 130% makes the canvas only ~830 units tall, so the 880-tall shop would
-//   be cut off).
+//   be cut off). A window's glowing rim flares up as it opens and settles over flashSeconds (PixelUISkin.Flash).
 // ---------------------------------------------------
 using UnityEngine;
 
@@ -25,6 +25,8 @@ public class PixelPop : MonoBehaviour
     [SerializeField] private float shrinkSeconds = 0.16f;
     [Tooltip("Size a window starts to grow from / ends shrinking at (fraction of full size).")]
     [SerializeField] private float smallScale = 0.05f;
+    [Tooltip("Seconds a window's rim and glow take to calm down after they flare up as it opens (how strong: PixelUITheme, windowFlash; 0 = no flare).")]
+    [SerializeField] private float flashSeconds = 0.6f;
 
     private static float lastOpenSound = -10f;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -32,7 +34,8 @@ public class PixelPop : MonoBehaviour
 
     private enum Mode { Idle, Grow, Shrink }
     private Mode mode = Mode.Idle;
-    private float t;
+    private float t, flash;
+    private PixelUISkin skin;
     private GameObject hideTarget;
     private float fit = 1f;   // < 1 when a fixed-size window is bigger than the room between the black bars (high UI scale): it is shrunk to fit
 
@@ -105,6 +108,8 @@ public class PixelPop : MonoBehaviour
     {
         mode = Mode.Idle;
         transform.localScale = Vector3.one;
+        flash = 0f;
+        if (skin != null) skin.Flash = 0f;
     }
 
     private void LateUpdate()
@@ -119,13 +124,23 @@ public class PixelPop : MonoBehaviour
         if (Time.unscaledTime - lastOpenSound > 0.1f && Time.realtimeSinceStartup > 3f) { lastOpenSound = Time.unscaledTime; PixelAudio.Play("menu_open"); }   // a deep soft bloop whenever a menu / tip opens
         mode = Mode.Grow;
         t = 0f;
+        flash = flashSeconds > 0f ? 1f : 0f;
         hideTarget = null;
         fit = ComputeFit();
         transform.localScale = Vector3.one * smallScale;
     }
 
+    /// <summary>The window's rim and glow flare up as it opens, then settle.</summary>
+    private void FadeFlash()
+    {
+        flash = Mathf.MoveTowards(flash, 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, flashSeconds));
+        if (skin == null) skin = GetComponent<PixelUISkin>();
+        if (skin != null && skin.IsWindow) skin.Flash = flash * PixelUITheme.WindowFlash;
+    }
+
     private void Update()
     {
+        if (flash > 0f) FadeFlash();
         if (mode == Mode.Idle) return;
         float dt = Time.unscaledDeltaTime;
         t += dt;

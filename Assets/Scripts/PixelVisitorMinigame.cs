@@ -662,7 +662,7 @@ public abstract partial class PixelVisitorMinigame : PixelMinigame
         b.transform.SetParent(canvasRoot.transform, false);
         Image bg = b.GetComponent<Image>();
         bg.color = peekBubbleColor;   // (a dark box: the Image's default white made the white text unreadable)
-        PixelUIKit.StyleBox(bg);
+        PixelUIKit.StyleTip(bg);
         PixelUIKit.MakeClickable(b, () => accept());
         RectTransform br = b.GetComponent<RectTransform>();
         br.anchorMin = br.anchorMax = new Vector2(1f, 0f);

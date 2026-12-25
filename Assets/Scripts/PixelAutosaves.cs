@@ -465,7 +465,7 @@ public class PixelAutosaveWindow : MonoBehaviour
         Image tbg = tip.GetComponent<Image>();
         tbg.color = new Color(0.07f, 0.09f, 0.13f, 0.97f);
         tbg.raycastTarget = false;
-        PixelUIKit.StyleBox(tbg);
+        PixelUIKit.StyleTip(tbg);
         GameObject img = new GameObject("Shot", typeof(RectTransform), typeof(RawImage));
         img.transform.SetParent(tip.transform, false);
         tipImage = img.GetComponent<RawImage>();
