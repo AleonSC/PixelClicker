@@ -135,7 +135,11 @@ def lathe_mesh(profile, center, axis, mat, seg=12, spin=0.0):
             else: fs.append((A[k], B[k], B[k2], A[k2]))
     ob = new_mesh("lathe", vs, fs, mat); m = ob.data
     fix_normals(ob)
-    if sum(p.area * np.dot(p.normal, a) for p in m.polygons) < -1e-7: m.flip_normals()     # (an open shape can come out inside out)
+    # an open shape can come out inside out: a cup or bell must face away from its axis, a flat plate along it
+    out, up = 0.0, 0.0
+    for p in m.polygons:
+        q = np.array(p.center) - np.array(center); r = q - a * (q @ a); n = np.array(p.normal); up += p.area * (n @ a); out += p.area * (n @ r) / max(1e-6, np.linalg.norm(r))
+    if (out if len(rings[0]) == 1 and rings[0] != rings[-1] and abs(out) > 1.2 * abs(up) else up) < -1e-7: m.flip_normals()
     return ob
 
 def fix_normals(ob):
@@ -424,6 +428,7 @@ def save_maps(name, maps, ao=None, size=2048, ao_in_color=0.75, emit_scale=1.0, 
     mask[..., 3] = 1 - resize(maps["rough"][..., 0], half)
     glow = resize(maps["emit"][..., :3], half) * emit_scale
     if emit_ao > 0 and ao is not None: glow = glow * (1 - emit_ao + emit_ao * np.clip(resize(ao, half), 0, 1) ** 1.6)[..., None]
+    if see: glow = glow * np.clip(resize(maps["alpha"][..., :1], half), 0, 1)     # (Unity adds glow at full strength, also on clear glass)
     for old in (f"{name}_Color.jpg", f"{name}_Color.png", f"{name}_Glow.jpg"):
         if os.path.exists(f"{OUT}/{old}"): os.remove(f"{OUT}/{old}")
     if see: img(np.concatenate([to_srgb(col), resize(maps["alpha"][..., :1], size)], -1)).save(f"{OUT}/{name}_Color.png", optimize=True)
@@ -581,7 +586,9 @@ def place(name, damage=0.0, glow=None, at=(0, 0, 0), turn=0.0):
     nm = n.node("ShaderNodeNormalMap"); n.put(nm.inputs[1], tex("Normal.jpg", True).outputs[0])
     rough = n.math("SUBTRACT", 1.0, mask.outputs[1])
     see = m["flags"] & SEE; col = tex("Color.png" if see else "Color.jpg", False)
-    mat = n.done(col.outputs[0], sep.outputs[0], rough, tex("Glow.jpg", False).outputs[0] if os.path.exists(f"{OUT}/{name}_Glow.jpg") else (0, 0, 0), nm.outputs[0], col.outputs[1] if see else 1.0)
+    shine = tex("Glow.jpg", False).outputs[0] if os.path.exists(f"{OUT}/{name}_Glow.jpg") else (0, 0, 0)
+    if see and not isinstance(shine, tuple): d = n.node("ShaderNodeVectorMath"); d.operation = "DIVIDE"; n.put(d.inputs[0], shine); n.put(d.inputs[1], n.math("MAXIMUM", col.outputs[1], 0.05)); shine = d.outputs[0]    # (Blender dims glow on clear parts, Unity does not: save_maps)
+    mat = n.done(col.outputs[0], sep.outputs[0], rough, shine, nm.outputs[0], col.outputs[1] if see else 1.0)
     n.bsdf.inputs["Emission Strength"].default_value = glow
     me.materials.append(mat)
     ob.location = at; ob.rotation_euler = (0, 0, math.radians(turn))

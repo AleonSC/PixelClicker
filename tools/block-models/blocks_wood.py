@@ -114,8 +114,9 @@ def pinecone(k):
     n = M("Scale"); u, v = n.x, n.y; f = n.noise(n.vec(n.mul(u, 2), n.mul(v, 5), n.mul(n.id, 20)), 2.0, 4); tip = n.range(u, 0.70, 0.95); c = n.ramp(n.add(n.mul(f, 0.7), n.mul(u, 0.35)), [(0.2, lin("#3c2112")), (0.55, lin("#7d4c28")), (0.95, lin("#b98552"))]); c = n.mix(c, lin("#dcb98a"), n.mul(tip, 0.65)); c = n.tint(c, n.id, 0.75, 1.2); m = n.done(c, 0, 0.72, normal=n.bump(n.add(f, n.mul(n.range(n.abs(v), 0, 0.2, 1, 0), 0.6)), 0.7, 0.008))
     k.ball((0, 0, -0.12), (0.34, 0.34, 0.34), smooth(lin("#2c170c"), 0.9), seg=12); N = 86
     for i in range(N):
-        t = (i + 0.5) / N; z = -0.44 + 0.90 * t; a = i * 137.508; r = 0.40 * math.sqrt(max(0.0, 1 - ((z + 0.06) / 0.53) ** 2)) ** 0.75; size = 0.135 + 0.09 * math.sin(math.pi * min(1, 0.25 + t * 0.72)); pitch = -22 + 72 * t ** 1.8; d = np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0]); sq = 1 + 0.10 * abs(math.sin(2 * math.radians(a)))
+        t = (i + 0.5) / N; z = -0.44 + 0.90 * t; a = i * 137.508; r = 0.40 * math.sqrt(max(0.0, 1 - ((z + 0.06) / 0.53) ** 2)) ** 0.75; size = 0.135 + 0.09 * math.sin(math.pi * min(1, 0.25 + t * 0.72)); pitch = -22 + 34 * t ** 1.8; d = np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0]); sq = 1 + 0.10 * abs(math.sin(2 * math.radians(a)))
         k.leaf(d * max(0.0, r * sq - size * 0.45) + [0, 0, z - 0.02], a, pitch, size, m, width=lambda t: 0.62 * min(1, 0.5 + t) * (1 - max(0, t - 0.72) * 2.4), n=3, half=1, bend=0.22, fold=-0.16, thick=0.17)
+    for i in range(9): k.leaf((0, 0, 0.40 + 0.010 * i), i * 137.508, 24 + 5.5 * i, 0.115 - 0.005 * i, m, width=lambda t: 0.66 * min(1, 0.5 + t) * (1 - max(0, t - 0.72) * 2.4), n=3, half=1, bend=0.10, fold=-0.16, thick=0.17)
 
 @block("Moss")
 def moss(k):
