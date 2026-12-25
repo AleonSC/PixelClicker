@@ -98,12 +98,12 @@ def ghost(k):
     """A soft see-through sheet: round head, wavy hem, two dark eyes looking up."""
     def base(p):
         a = np.arctan2(p[:, 1], p[:, 0]); low = smoothstep(0.05, -0.5, p[:, 2]); q = p.copy(); q[:, :2] = p[:, :2] / (1 + (0.05 * np.sin(a * 7 + 0.6) + 0.02) * low)[:, None]
-        d = super_ball(q * V(1, 1, 0.9) - V(0, 0, -0.03), 0.455, 3.6); return smax(d, -0.44 + 0.055 * np.sin(a * 7 + 1.4) - p[:, 2], 0.05)
+        d = super_ball(q * V(1, 1, 0.9) - V(0, 0, -0.03), 0.455, 3.6); return smax(d, -0.44 + 0.055 * np.sin(a * 7 + 1.4) * smoothstep(0.20, 0.38, np.hypot(p[:, 0], p[:, 1])) - p[:, 2], 0.05)
     n = M("Ghost"); lo = n.range(n.z, 0.05, -0.45, 0, 1); f = n.fbm(3.2, 3, 0.5, distort=0.8); side = n.math("SQRT", n.add(n.mul(n.x, n.x), n.mul(n.y, n.y))); c = n.mix((0.60, 0.68, 0.80), (0.90, 0.95, 1.0), n.range(f, 0.35, 0.7))
     gel = n.done(c, 0.0, 0.12, (0.10, 0.13, 0.18), n.bump(f, 0.25, 0.02), n.add(n.add(0.40, n.mul(n.range(side, 0.0, 0.52), 0.18)), n.add(n.mul(lo, 0.14), n.mul(f, 0.10))))
     k.sculpt(base, None, gel, tris=1300, shell=True, soft=2); eye, shine_ = smooth((0.012, 0.014, 0.03), 0.12), smooth((0.9, 0.95, 1), 0.2, emit=(0.7, 0.8, 0.9))
-    for s in (-1, 1): k.ball((s * 0.150, -0.400, 0.215), (0.078, 0.045, 0.118), eye, turn=(-30, 0, s * 10)); k.ball((s * 0.150 + 0.028, -0.425, 0.285), 0.022, shine_, seg=6)
-    k.ball((0, -0.452, 0.02), (0.056, 0.030, 0.070), eye, turn=(-6, 0, 0))
+    for s in (-1, 1): k.ball((s * 0.150, -0.402, 0.325), (0.080, 0.050, 0.122), eye, turn=(-40, 0, s * 8)); k.ball((s * 0.150 + 0.028, -0.402, 0.402), 0.024, shine_, seg=6)
+    k.ball((0, -0.450, 0.135), (0.056, 0.034, 0.070), eye, turn=(-12, 0, 0))
 
 @block("Singularity", size=512, see=True, glow=(0.9, 0.9))
 def singularity(k):

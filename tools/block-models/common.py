@@ -289,7 +289,10 @@ class Nodes:
         return self.mat
     def show(self, channel):
         for l in list(self.emi.inputs[0].links): self.t.links.remove(l)
-        if channel == "pbr": self.t.links.new(self.bsdf.outputs[0], self.out.inputs[0]); return
+        if channel in ("pbr", "solid"):      # (solid = the same surface without its see-through: clear parts have no direction to bake)
+            a = self.bsdf.inputs["Alpha"]
+            for l in list(a.links): self.t.links.remove(l)
+            self.put(a, self.channels["alpha"] if channel == "pbr" else 1.0); self.t.links.new(self.bsdf.outputs[0], self.out.inputs[0]); return
         v = self.channels[channel]
         self.put(self.emi.inputs[0], v if isinstance(v, bpy.types.NodeSocket) or not np.isscalar(v) else (v, v, v))
         self.t.links.new(self.emi.outputs[0], self.out.inputs[0])
@@ -365,7 +368,7 @@ def bake(low, high=None, size=2048, extrusion=0.03, ray=0.0, samples=4, channels
     for c in channels:
         img = _bake_target(low, size, "bake_" + c)
         if c == "normal":
-            show_all("pbr")
+            show_all("solid")
             bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT")
         else:
             show_all(c)
@@ -413,6 +416,7 @@ def save_maps(name, maps, ao=None, size=2048, ao_in_color=0.75, emit_scale=1.0, 
         a = np.clip(a, 0, 1); a = 1 - ao_in_color + ao_in_color * a
         col = col * np.power(a, np.clip(1.55 - 0.9 * col / np.maximum(col.max(-1, keepdims=True), 1e-4), 0.6, 1.6))
     n = resize(maps["normal"][..., :3], size) * 2 - 1
+    lost = np.abs(np.linalg.norm(n, axis=-1) - 1) > 0.6; n[lost] = (0, 0, 1)      # (places no ray reached: flat, not a random slant)
     n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
     half = size // 2                         # (metal / smoothness / glow are soft: half the size is plenty)
     mask = np.zeros((half, half, 4), np.float32)
