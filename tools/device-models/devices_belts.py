@@ -45,6 +45,15 @@ def shroud(k):
     p, c = fit("Lip Side", (0.096, 0.12, 0.721), mat="tint", at="Shroud Lip Side"); k.box(c, (0.096, 0.12, 0.721), tr, 0.018, p); [k.bolts([c + V(0, s * 0.06, z) for z in (-0.24, 0, 0.24)], (0, s, 0), bolt, 0.013, 0.009, p) for s in (-1, 1)]
     p, c = fit("Tunnel", (0.855, 0.06, 0.625), at="Shroud Tunnel"); k.box(c, (0.855, 0.06, 0.625), black, 0, p); p, c = fit("Floor", (0.855, 0.345, 0.02), at="Shroud Floor"); k.box(c, (0.855, 0.345, 0.02), black, 0, p)
 
+@device("ConveyorJoint", scale=0.8, size=512, keep=("Slab",))
+def joint(k):
+    """The round corner between two belts (its slab is made in code: every corner has another shape)."""
+    fit = spots(k, 1.0); belt = smooth(lin("#25272c"), 0.68, 0.06, bump=0.12); st = steel(STEEL, 0.26); dk = paint(DARK, 0.42, wear=0.5, low=None); bolt = steel(lin("#c9d0da"), 0.2); glow = lit(YELLOW, 0.75)
+    p, c = fit("Table", (0.6615, 0.6615, 0.003), at="Turntable", round_=True); k.turn([(0.329, -0.003), (0.329, 0.003), (0.322, 0.006), (0.300, 0.006), (0.296, 0.003), (0, 0.003)], c, (0, 0, 1), belt, p, 40); k.ring(c + V(0, 0, 0.003), (0, 0, 1), 0.309, 0.004, glow, p, 40, 4, 0.6); [k.box(c + V(math.cos(a), math.sin(a), 0) * 0.245 + V(0, 0, 0.0035), (0.075, 0.010, 0.005), belt, 0.002, p, (0, 0, math.degrees(a))) for a in np.arange(16) * math.pi / 8]
+    p, c = fit("Ring", (0.4185, 0.4185, 0.003), at="Turntable Ring", round_=True); k.turn([(0.209, -0.003), (0.209, 0.004), (0.203, 0.007), (0.168, 0.007), (0.163, 0.003), (0, 0.003)], c, (0, 0, 1), dk, p, 36); k.bolts([c + V(math.cos(a), math.sin(a), 0) * 0.186 + V(0, 0, 0.006) for a in np.arange(8) * math.pi / 4], (0, 0, 1), bolt, 0.011, 0.005, p)
+    p, c = fit("Hub", (0.108, 0.108, 0.0075), at="Turntable Hub", round_=True); k.turn([(0.054, -0.0075), (0.054, 0.002), (0.047, 0.009), (0.024, 0.011), (0.021, 0.015), (0, 0.016)], c, (0, 0, 1), st, p, 24)
+    p, c = fit("Rail", (0.065, 0.118, 0.17), "y", at="Corner Rail"); k.box(c + V(0, 0, -0.012), (0.050, 0.118, 0.146), st, 0.004, p); k.box(c + V(0, 0, 0.068), (0.066, 0.118, 0.034), st, 0.008, p); k.box(c + V(0, 0, -0.066), (0.062, 0.118, 0.03), dk, 0.006, p)
+
 @device("ConveyorElevator", scale=1.3)
 def elevator(k):
     fit = spots(k); st = steel(STEEL, 0.26); dk = paint(DARK, 0.42, wear=0.5, low=None); yel = paint(YELLOW, 0.36, wear=0.4, low=None); bolt = steel(lin("#c9d0da"), 0.2); haz = striped(0.10); rb = rubber(); glow = lit(lin("#ffcf4a"), 0.9); mesh = smooth(lin("#15171c"), 0.7, 0.08, bump=0.1)

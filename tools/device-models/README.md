@@ -26,7 +26,7 @@ It prints every piece with 'facing out' (0.95 or more; lower = inside out). Then
 | `devices_power.py` | BiomassGenerator, PocketBiomassGenerator, PowerBank, SolarPanel |
 | `devices_husk.py` | Sweeper, Funnel |
 | `devices_field.py` | Vacuum, Fan, Magnet, Sprinkler, ChargeBooster, LightningRod |
-| `devices_belts.py` | Conveyor, ConveyorShroud, ConveyorElevator, BeltJump, BeltSorter, ConveyorCombiner |
+| `devices_belts.py` | Conveyor, ConveyorShroud, ConveyorJoint, ConveyorElevator, BeltJump, BeltSorter, ConveyorCombiner |
 | `devices_factory.py` | ControlLever, TrashCan, VacuumCleaner, VacuumNozzle, HuskSource, Kiln, CraftingCube |
 | `devices_chipper.py` | WoodChipper |
 | `devices_small.py` | Coupling, CouplingHose, CouplingPlate, DeliveryCrate, BaitBucket, and the items (`Item` + the kind: ItemComboFuel ...) |

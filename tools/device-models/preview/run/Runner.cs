@@ -35,7 +35,7 @@ public static class Runner
         string outDir = a[0]; Fake.ResourcesDir = Path.GetFullPath(Path.Combine(outDir, "../../../../../Assets/Resources")); Directory.CreateDirectory(outDir); var only = new HashSet<string>(a.Skip(1).Where(x => !x.StartsWith("-")));
         Material mat = new Material((Shader)null) { name = "Default" }; mat.SetFloat("_Metallic", 0); mat.SetFloat("_Smoothness", 0.5f); mat.SetFloat("_Glossiness", 0.5f);
         GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube); cube.name = "Cube"; PixelClicker clicker = cube.AddComponent<PixelClicker>(); Set(clicker, "defaultMaterial", mat); Set(clicker, "pixelRenderer", cube.GetComponent<Renderer>());
-        if (a.Contains("-old")) clicker.UseBlenderModels = false;   // (the old looks)
+        if (a.Contains("-old")) { Set(clicker, "useBlenderModels", false); PixelBlockModels.On = false; }   // (the old looks)
         PixelConsumables pc = new GameObject("Consumables").AddComponent<PixelConsumables>(); Set(pc, "clicker", clicker);
         Type T = typeof(PixelConsumables); T.GetMethod("EnsureDefaultPotions", All).Invoke(pc, T.GetMethod("EnsureDefaultPotions", All).GetParameters().Select(p => p.HasDefaultValue ? p.DefaultValue : null).ToArray());
         Console.WriteLine("sizes: PixelBaseSize " + F(clicker.PixelBaseSize) + " OldPixelWorldSize " + F(clicker.OldPixelWorldSize));
@@ -47,6 +47,7 @@ public static class Runner
         Do("CouplingWorld", () => Coup(PixelSocketFlow.Both, new Color(0.3f, 0.6f, 1f)).gameObject);
         Do("CouplingFitted", () => { PixelCoupling c = Coup(PixelSocketFlow.Intake, new Color(1f, 0.6f, 0.2f)); c.SetHoseFitting(true, 0.34f); return c.gameObject; });
         Do("DeliveryCrate", () => { GameObject g = new GameObject("Delivery Crate"); PixelDeliveryCrate c = g.AddComponent<PixelDeliveryCrate>(); var job = new DeliveryState.Job { vendor = "farmer" }; for (int i = 0; i < 3; i++) job.lines.Add(new DeliveryState.Line { type = 1 + i }); Set(c, "clicker", clicker); Set(c, "job", job); Set(c, "vendorColor", new Color(0.35f, 0.8f, 0.35f)); try { c.GetType().GetMethod("Build", All).Invoke(c, null); } catch (Exception e) { Console.WriteLine("crate: " + e.InnerException); } return g; });
+        Do("ConveyorCorner", () => { GameObject all = new GameObject("Corner"), A = PixelConveyor.Place(clicker, new Vector3(0, 0, 0), new Vector3(1.5f, 0, 0)), B = PixelConveyor.Place(clicker, new Vector3(1.5f, 0, 0), new Vector3(1.5f, 0, 1.5f)); foreach (GameObject g in new[] { A, B }) typeof(PixelConveyor).GetMethod("OnEnable", All).Invoke(g.GetComponent<PixelConveyor>(), null); string key = null; GameObject j = null; PixelConveyorJoint.Refresh(A.GetComponent<PixelConveyor>(), clicker, ref key, ref j); if (j == null) Console.WriteLine("no corner"); A.transform.SetParent(all.transform, true); B.transform.SetParent(all.transform, true); return all; });
         Do("Conveyor", () => PixelConveyor.Place(clicker, new Vector3(0, 0, 0), new Vector3(4, 0, 0)));
         return 0;
     }

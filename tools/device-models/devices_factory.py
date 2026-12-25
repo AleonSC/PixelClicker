@@ -21,9 +21,9 @@ def stone(color, rough=0.8, dirt=0.35):
 @device("ControlLever", scale=0.6)
 def control_lever(k):
     dk = paint(DARK, 0.42, wear=0.55, low=None); st = steel(STEEL, 0.22); bolt = steel(lin("#c9d0da"), 0.2); rb = rubber(); red = paint(lin("#e02a20"), 0.2, wear=0.12, dirt=0.1, low=None); slot = dark_hole(); haz = striped(0.07)
-    def signs(d, w, h):
-        d.rounded_rectangle((w * .03, h * .06, w * .97, h * .94), h * .12, fill=(24, 25, 29, 255)); f = font(h * 0.55); d.text((w * .26, h * .5), "OFF", fill=(255, 120, 105, 255), font=f, anchor="mm"); d.text((w * .74, h * .5), "ON", fill=(120, 255, 140, 255), font=f, anchor="mm")
-    img = picture(signs, 200, 70); yel = paint(YELLOW, 0.32, wear=0.5, low=0.1, pattern=lambda n, c: sticker(img, ("-y", "z"), (0, 0.150), 0.24, 0.075, ("x", 0.12, 1))(n, sticker(img, ("y", "z"), (0, 0.150), 0.24, 0.075, ("x", -0.12, -1))(n, c)))
+    def signs(d, w, h, on=0.74):      # the lever leans to +Y when it is on: ON stands on that end of both sides
+        d.rounded_rectangle((w * .03, h * .06, w * .97, h * .94), h * .12, fill=(24, 25, 29, 255)); f = font(h * 0.55); d.text((w * (1 - on), h * .5), "OFF", fill=(255, 120, 105, 255), font=f, anchor="mm"); d.text((w * on, h * .5), "ON", fill=(120, 255, 140, 255), font=f, anchor="mm")
+    img, img2 = picture(signs, 200, 70), picture(lambda d, w, h: signs(d, w, h, 0.26), 200, 70); yel = paint(YELLOW, 0.32, wear=0.5, low=0.1, pattern=lambda n, c: sticker(img, ("y", "z"), (0, 0.150), 0.24, 0.075, ("x", 0.12, 1))(n, sticker(img2, ("-y", "z"), (0, 0.150), 0.24, 0.075, ("x", -0.12, -1))(n, c)))
     k.box((0, 0, 0.014), (0.46, 0.56, 0.028), rb, 0.012); k.box((0, 0, 0.03), (0.44, 0.54, 0.022), dk, 0.010); k.bolts([(sx * 0.18, sy * 0.23, 0.04) for sx in (-1, 1) for sy in (-1, 1)], (0, 0, 1), bolt, 0.024, 0.014)
     k.box((0, 0, 0.068), (0.30, 0.40, 0.055), dk, 0.014); k.box((0, 0, 0.142), (0.272, 0.372, 0.13), yel, 0.022, taper=0.04); k.box((0, 0, 0.094), (0.285, 0.385, 0.018), haz, 0.006); k.box((0, 0, 0.212), (0.24, 0.345, 0.05), dk, 0.020)
     k.box((0, 0, 0.237), (0.115, 0.31, 0.012), st, 0.005); k.box((0, 0, 0.2415), (0.058, 0.26, 0.006), slot, 0.0)
