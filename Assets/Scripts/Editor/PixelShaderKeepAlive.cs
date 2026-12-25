@@ -10,7 +10,7 @@
 //   CreateDisplayPixel; disableGlowShell, glowShellExtra on PixelClicker - stored as "off" / "extra" so a scene serialized before the
 //   fields existed still gets the shell) and over the meteor rock (lava-crack overlay texture rockLavaOverlay). Face marks (Vacuum
 //   circles, colour-blind shapes) use PixelLooks.OverlayMaterial (render queue after the pixel).
-//   The Blender block models (PixelBlockModels.cs) get their own copies too (normal + metal map, with and without glow: MakeModelCopy).
+//   The Blender block models (PixelBlockModels.cs) get their own copies too (normal + metal map, with and without glow, solid and see-through: MakeModelCopy).
 // ---------------------------------------------------
 using UnityEditor;
 using UnityEngine;
@@ -130,6 +130,8 @@ public static class PixelShaderKeepAlive
             any |= MakeCopy("Project_" + safe + "_TransparentEmission", original, true, true, force);
             any |= MakeModelCopy("Project_" + safe + "_BlockModel", original, "GreatOak", force);      // (normal map + metal map)
             any |= MakeModelCopy("Project_" + safe + "_BlockModelGlow", original, "Meteor", force);    // (... + glow)
+            any |= MakeModelCopy("Project_" + safe + "_BlockModelGlass", original, "Glass", force);    // (... see-through)
+            any |= MakeModelCopy("Project_" + safe + "_BlockModelGlassGlow", original, "Electric", force);   // (... see-through + glow)
         }
         return any;
     }
@@ -139,7 +141,8 @@ public static class PixelShaderKeepAlive
     {
         string path = Folder + "/" + name + ".mat", pictures = "Assets/Resources/BlockModels/" + model;
         bool exists = AssetDatabase.LoadAssetAtPath<Material>(path) != null;
-        Texture2D color = AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Color.jpg");
+        Texture2D color = AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Color.jpg"), clear = AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Color.png");
+        if (color == null) color = clear;   // (see-through models have a .png)
         if ((exists && !force) || color == null) return false;
 
         if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/Resources", "PixelShaderKeep");
@@ -147,6 +150,7 @@ public static class PixelShaderKeepAlive
         Material m = new Material(original) { name = name };
         PixelBlockModels.Apply(m, color, AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Normal.jpg"),
                                AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Mask.png"), AssetDatabase.LoadAssetAtPath<Texture2D>(pictures + "_Glow.jpg"));
+        if (clear != null) PixelBlockModels.MakeSeeThrough(m);
         AssetDatabase.CreateAsset(m, path);
         return true;
     }

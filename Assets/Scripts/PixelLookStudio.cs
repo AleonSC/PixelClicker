@@ -12,6 +12,8 @@
 //   * Save writes <persistentDataPath>/LookStudio/<Type>.json (Load saved brings it back; 'Use my saved looks' re-applies every saved file when the game starts) and
 //     <Type>.cs.txt = the look as a C# 'new PixelLook { ... }' line (only the fields that differ from a blank look) + the Block values, also copied to the clipboard.
 //     Paste that to Claude (or name the file) and it goes into PixelLooks.CreateDefaults + a looksVersion step = the official look for everyone.
+//   * 'Blender models' at the top right = PixelClicker.UseBlenderModels: untick it to see every block's old look (kept as a backup); 'Old look' in the Blender model section
+//     does it for one type. It lasts until the game stops: the tick box on the PixelClicker component is the lasting one.
 //   * Edits are run-time only: leaving Play mode in the Editor drops them unless saved (the PixelClicker component's list is not written back).
 //   Phase 1 = the settings looks already have. Own shapes, own textures and own particle effects are later phases (Todo.txt).
 // ---------------------------------------------------
@@ -29,7 +31,7 @@ using static PixelDevUI;   // the shared dev colours and PlaceTL
 public class PixelLookStudio : MonoBehaviour
 {
     private const float H = PixelDevHub.ContentH, RowH = 40f, HeaderH = 38f, Gap = 4f, FontSize = 21f;
-    private const float PreviewSize = 200f, ListTop = 318f, RowW = 664f, RebuildDelay = 0.06f, UndoMergeSeconds = 0.75f;
+    private const float PreviewSize = 200f, ListTop = 358f, RowW = 664f, RebuildDelay = 0.06f, UndoMergeSeconds = 0.75f;
     private const int MaxUndo = 60;
     private const string P = "PixelClicker.Dev.LookStudio.";
 
@@ -41,7 +43,7 @@ public class PixelLookStudio : MonoBehaviour
                 "oreTexture", "oreColor", "chestTexture", "meteorTexture", "sunTexture" },
         new[] { "Glow", "emission", "glowScale" },
         new[] { "Edges", "outline", "outlineUsesTierColor", "outlineColor", "outlineBevel", "outlineShadeOfTier", "outlineShade", "outlineThickness", "outlineStrength" },
-        new[] { "Blender model", "blockModel", "modelGlow", "modelGlowBroken", "modelHuskDamage" },
+        new[] { "Blender model", "oldLook", "modelGlow", "modelGlowBroken", "modelHuskDamage" },
         new[] { "Shape and motion", "jagged", "blob", "vacuumContainer", "wobble", "wobbleAmount", "wobbleSpeed" },
         new[] { "Face marks", "faceCircles", "faceCircleColor", "faceCircleRadius", "faceRing", "faceRingColor",
                 "colorBlindSides", "colorBlindRotation", "colorBlindColor", "colorBlindRadius" },
@@ -57,7 +59,7 @@ public class PixelLookStudio : MonoBehaviour
     // Slider ends for numbers that only have a [Min] (or nothing): the number box still takes anything bigger.
     private static readonly Dictionary<string, float> SoftMax = new Dictionary<string, float>
     {
-        { "emission", 3f }, { "glowScale", 3f }, { "modelGlow", 5f }, { "modelGlowBroken", 5f }, { "glowIntensity", 8f }, { "wobbleSpeed", 12f }, { "gravityMultiplier", 2f }, { "floatLift", 1f },
+        { "emission", 3f }, { "glowScale", 3f }, { "glowIntensity", 8f }, { "wobbleSpeed", 12f }, { "gravityMultiplier", 2f }, { "floatLift", 1f },
         { "floatDriftSpeed", 8f }, { "floatAfterBounces", 10f }, { "lightningJitter", 0.4f }, { "wellRadius", 10f }, { "wellFlyReach", 10f },
         { "wellLifetime", 600f }, { "wellPullSpeed", 6f }, { "wellGrip", 20f }, { "wellMaxPixels", 60f }, { "colorBlindRotation", 360f },
     };
@@ -105,7 +107,7 @@ public class PixelLookStudio : MonoBehaviour
     private TMP_Dropdown typeDropdown, copyDropdown;
     private int[] typeMap, copyMap;
     private readonly List<PixelClicker.PixelType> typeChoices = new List<PixelClicker.PixelType>(), copyChoices = new List<PixelClicker.PixelType>();
-    private Toggle showOnCube, useSaved;
+    private Toggle showOnCube, useSaved, blenderModels;
     private RawImage preview;
     private TMP_Text status;
     private TMP_InputField filter;
@@ -209,11 +211,19 @@ public class PixelLookStudio : MonoBehaviour
         useSaved.onValueChanged.AddListener(on => { PixelPrefs.SetBool(P + "UseSaved", on); if (on) { ApplyAllSaved(); SetStatus("Every saved look is applied now and again each time the game starts."); } });
         PixelDevTools.Tip(useSaved.gameObject, "Every look you saved is put back on its pixel when the game starts, until Claude makes them official.");
 
-        status = PixelDevUI.WrapText(root, "Status", rx, 200f, 468f, 62f, 18f, DimText);
+        TMP_Text modelsLabel = PixelDevUI.Label(root, "Blender models (untick = all old looks)", rx, 194f, 420f, 40f, FontSize - 2f, TextColor);
+        PixelUIKit.FitOneLine(modelsLabel);
+        blenderModels = PixelUIKit.CreateTickBox(root, 34f, Box, Accent);
+        PlaceTL(blenderModels.GetComponent<RectTransform>(), rx + 434f, 197f, 34f, 34f);
+        blenderModels.isOn = clicker.UseBlenderModels;
+        blenderModels.onValueChanged.AddListener(ShowBlenderModels);
+        PixelDevTools.Tip(blenderModels.gameObject, "Every block is drawn with its model made in Blender. Untick to see the old looks of all blocks, which are kept as a backup ('Old Look' in the Blender model section below does it for one type). Husks on the floor keep how they look.");
+
+        status = PixelDevUI.WrapText(root, "Status", rx, 240f, 468f, 62f, 18f, DimText);
 
         // ---- filter + the settings list ----
         filter = PixelUIKit.CreateInputField(font, root, "Filter", new Vector2(680f, 38f), Box, TextColor, FontSize - 1f, "Filter settings (glow, edge, colour...)");
-        PlaceTL(filter.GetComponent<RectTransform>(), 10f, 270f, 680f, 38f);
+        PlaceTL(filter.GetComponent<RectTransform>(), 10f, 310f, 680f, 38f);
         PixelUIKit.AddSearchIcon(filter);
         filter.onValueChanged.AddListener(_ => Layout());
 
@@ -728,6 +738,15 @@ public class PixelLookStudio : MonoBehaviour
         foreach (string path in Directory.GetFiles(Folder, "*.json")) ApplySavedFile(path);
         clicker.RefreshLooks();
         if (built) RefreshAll();
+    }
+
+    /// <summary>Switches all blocks between their Blender models and their old looks (until the game stops) and draws the pictures already made again.</summary>
+    private void ShowBlenderModels(bool on)
+    {
+        if (clicker == null) return;
+        clicker.UseBlenderModels = on;
+        for (int i = 0; i < clicker.Tiers.Length; i++) PixelTierPicture.Rebuild(clicker, i);
+        SetStatus(on ? "Every block is drawn with its Blender model again." : "Every block shows its old look now, until the game stops or you tick 'Blender models' again.");
     }
 
     private static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture) + "f";

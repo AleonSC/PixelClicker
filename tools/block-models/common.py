@@ -135,7 +135,11 @@ def lathe_mesh(profile, center, axis, mat, seg=12, spin=0.0):
             else: fs.append((A[k], B[k], B[k2], A[k2]))
     ob = new_mesh("lathe", vs, fs, mat); m = ob.data
     fix_normals(ob)
-    if sum(p.area * np.dot(p.normal, a) for p in m.polygons) < -1e-7: m.flip_normals()     # (an open shape can come out inside out)
+    # an open shape can come out inside out: a cup or bell must face away from its axis, a flat plate along it
+    out, up = 0.0, 0.0
+    for p in m.polygons:
+        q = np.array(p.center) - np.array(center); r = q - a * (q @ a); n = np.array(p.normal); up += p.area * (n @ a); out += p.area * (n @ r) / max(1e-6, np.linalg.norm(r))
+    if (out if len(rings[0]) == 1 and rings[0] != rings[-1] and abs(out) > 1.2 * abs(up) else up) < -1e-7: m.flip_normals()
     return ob
 
 def fix_normals(ob):
@@ -274,21 +278,25 @@ class Nodes:
         self.put(n.inputs["Strength"], strength); self.put(n.inputs["Distance"], distance)
         if normal is not None: self.put(n.inputs["Normal"], normal)
         return n.outputs[0]
-    def done(self, color, metal=0.0, rough=0.5, emit=(0, 0, 0), normal=None):
-        """The finished surface. show() switches what the material outputs (the whole surface, or one channel for baking)."""
-        self.channels = dict(color=color, metal=metal, rough=rough, emit=emit)
+    def done(self, color, metal=0.0, rough=0.5, emit=(0, 0, 0), normal=None, alpha=1.0):
+        """The finished surface. show() switches what the material outputs (the whole surface, or one channel for baking; 'mra' = metal, rough and alpha in one)."""
+        self.channels = dict(color=color, metal=metal, rough=rough, emit=emit, alpha=alpha, mra=self.vec(metal, rough, alpha))
         self.out = self.node("ShaderNodeOutputMaterial")
         self.bsdf = self.node("ShaderNodeBsdfPrincipled")
         self.emi = self.node("ShaderNodeEmission")
         self.put(self.bsdf.inputs["Base Color"], color); self.put(self.bsdf.inputs["Metallic"], metal)
         self.put(self.bsdf.inputs["Roughness"], rough); self.put(self.bsdf.inputs["Normal"], normal)
         self.put(self.bsdf.inputs["Emission Color"], emit); self.bsdf.inputs["Emission Strength"].default_value = 1.0
+        self.put(self.bsdf.inputs["Alpha"], alpha)
         ALL.append(self)
         self.show("pbr")
         return self.mat
     def show(self, channel):
         for l in list(self.emi.inputs[0].links): self.t.links.remove(l)
-        if channel == "pbr": self.t.links.new(self.bsdf.outputs[0], self.out.inputs[0]); return
+        if channel in ("pbr", "solid"):      # (solid = the same surface without its see-through: clear parts have no direction to bake)
+            a = self.bsdf.inputs["Alpha"]
+            for l in list(a.links): self.t.links.remove(l)
+            self.put(a, self.channels["alpha"] if channel == "pbr" else 1.0); self.t.links.new(self.bsdf.outputs[0], self.out.inputs[0]); return
         v = self.channels[channel]
         self.put(self.emi.inputs[0], v if isinstance(v, bpy.types.NodeSocket) or not np.isscalar(v) else (v, v, v))
         self.t.links.new(self.emi.outputs[0], self.out.inputs[0])
@@ -364,7 +372,7 @@ def bake(low, high=None, size=2048, extrusion=0.03, ray=0.0, samples=4, channels
     for c in channels:
         img = _bake_target(low, size, "bake_" + c)
         if c == "normal":
-            show_all("pbr")
+            show_all("solid")
             bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT")
         else:
             show_all(c)
@@ -372,6 +380,9 @@ def bake(low, high=None, size=2048, extrusion=0.03, ray=0.0, samples=4, channels
         out[c] = _pixels(img).copy(); bpy.data.images.remove(img)
         print("  baked", c, flush=True)
     show_all("pbr")
+    if "mra" in out:                         # (three numbers baked in one go)
+        m = out.pop("mra")
+        for i, k in enumerate(("metal", "rough", "alpha")): out[k] = np.repeat(m[..., i:i + 1], 3, -1)
     return out
 
 def bake_ao(low, size=1024, samples=48, distance=0.25):
@@ -398,8 +409,8 @@ def to_srgb(x):
     x = np.clip(x, 0, 1)
     return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(np.maximum(x, 1e-8), 1 / 2.4) - 0.055)
 
-def save_maps(name, maps, ao=None, size=2048, ao_in_color=0.75, emit_scale=1.0, emit_ao=0.0):
-    """Writes <name>_Color / _Normal / _Mask (metallic in red, smoothness in alpha) / _Glow into Assets/Resources/BlockModels."""
+def save_maps(name, maps, ao=None, size=2048, ao_in_color=0.75, emit_scale=1.0, emit_ao=0.0, see=False, quality=93):
+    """Writes <name>_Color / _Normal / _Mask (metallic in red, smoothness in alpha) / _Glow into Assets/Resources/BlockModels. 'see' = see-through: the colour is a PNG with alpha."""
     os.makedirs(OUT, exist_ok=True)
     def img(a): return Image.fromarray((np.clip(a, 0, 1)[::-1] * 255 + 0.5).astype(np.uint8))
     col = resize(maps["color"][..., :3], size)
@@ -409,6 +420,7 @@ def save_maps(name, maps, ao=None, size=2048, ao_in_color=0.75, emit_scale=1.0, 
         a = np.clip(a, 0, 1); a = 1 - ao_in_color + ao_in_color * a
         col = col * np.power(a, np.clip(1.55 - 0.9 * col / np.maximum(col.max(-1, keepdims=True), 1e-4), 0.6, 1.6))
     n = resize(maps["normal"][..., :3], size) * 2 - 1
+    lost = np.abs(np.linalg.norm(n, axis=-1) - 1) > 0.6; n[lost] = (0, 0, 1)      # (places no ray reached: flat, not a random slant)
     n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
     half = size // 2                         # (metal / smoothness / glow are soft: half the size is plenty)
     mask = np.zeros((half, half, 4), np.float32)
@@ -416,8 +428,12 @@ def save_maps(name, maps, ao=None, size=2048, ao_in_color=0.75, emit_scale=1.0, 
     mask[..., 3] = 1 - resize(maps["rough"][..., 0], half)
     glow = resize(maps["emit"][..., :3], half) * emit_scale
     if emit_ao > 0 and ao is not None: glow = glow * (1 - emit_ao + emit_ao * np.clip(resize(ao, half), 0, 1) ** 1.6)[..., None]
-    img(to_srgb(col)).save(f"{OUT}/{name}_Color.jpg", quality=93, subsampling=0)
-    img(n * 0.5 + 0.5).save(f"{OUT}/{name}_Normal.jpg", quality=95, subsampling=0)
+    if see: glow = glow * np.clip(resize(maps["alpha"][..., :1], half), 0, 1)     # (Unity adds glow at full strength, also on clear glass)
+    for old in (f"{name}_Color.jpg", f"{name}_Color.png", f"{name}_Glow.jpg"):
+        if os.path.exists(f"{OUT}/{old}"): os.remove(f"{OUT}/{old}")
+    if see: img(np.concatenate([to_srgb(col), resize(maps["alpha"][..., :1], size)], -1)).save(f"{OUT}/{name}_Color.png", optimize=True)
+    else: img(to_srgb(col)).save(f"{OUT}/{name}_Color.jpg", quality=quality, subsampling=0)
+    img(n * 0.5 + 0.5).save(f"{OUT}/{name}_Normal.jpg", quality=95 if quality >= 93 else quality - 4, subsampling=0)
     img(mask).save(f"{OUT}/{name}_Mask.png", optimize=True)
     if glow.max() > 0.02: img(to_srgb(glow)).save(f"{OUT}/{name}_Glow.jpg", quality=90)
 
@@ -451,8 +467,11 @@ def pose(ob, parts, damage, rest):
             out[m] = (rest[m] - p.pivot) @ R.T + t
     set_coords(ob, out)
 
-def export(ob, name, parts):
-    """<name>.bytes: header 'PBM1', counts, then positions, normals, tangents, uvs, part numbers, triangles, parts. Read by PixelBlockModels.cs."""
+SEE, FLAT = 1, 2      # model flags: see-through (alpha in the colour picture); flat cube sides (the game's overlays on the cube's faces fit it)
+
+def export(ob, name, parts, glow=(1.0, 1.0), husk=0.0, flags=0):
+    """<name>.bytes: header 'PBM2', counts, flags, glow whole / broken, husk damage, then positions, normals, tangents, uvs, part numbers, triangles, parts.
+    Read by PixelBlockModels.cs. See-through: the vertex attribute 'shell' marks the glass; its far side is drawn first, then what is inside, then its near side."""
     me = ob.data
     if any(len(p.vertices) > 3 for p in me.polygons):
         modify(ob, "TRIANGULATE", keep_custom_normals=True)
@@ -471,12 +490,17 @@ def export(ob, name, parts):
     key = np.concatenate([np.rint(P * 30000), np.rint(N * 500), np.rint(T * 60), W[:, None], np.rint(uv * 16000), part[:, None]], 1).astype(np.int32)
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     inv = inv.reshape(-1); tris = inv.reshape(-1, 3)[:, ::-1]
+    shell = get_attr(ob, "shell")[vi][first] > 0.5
     P, N, T, W, uv, part = P[first], N[first], T[first], W[first], uv[first], part[first]
+    if flags & SEE:                             # (one mesh, drawn in this order, looks right from every side)
+        glass = shell[tris].all(1); far = tris[glass]; used, back = np.unique(far, return_inverse=True); k = len(P)
+        P, N, T, W, uv, part = (np.concatenate([a, a[used] * s]) for a, s in ((P, 1), (N, -1), (T, 1), (W, -1), (uv, 1), (part, 1)))
+        part = part.astype(np.uint8); tris = np.concatenate([(back.reshape(-1, 3) + k)[:, ::-1], tris[~glass], tris[glass]])
     assert len(P) < 65000 and np.abs(P).max() < 0.999, (len(P), np.abs(P).max())
     q = lambda a: np.clip(np.rint(np.asarray(a) * 32767), -32767, 32767).astype("<i2").tobytes()
     os.makedirs(OUT, exist_ok=True)
     with open(f"{OUT}/{name}.bytes", "wb") as f:
-        f.write(b"PBM1" + struct.pack("<iii", len(P), tris.size, len(parts)))
+        f.write(b"PBM2" + struct.pack("<iiiifff", len(P), tris.size, len(parts), flags, glow[0], glow[1], husk))
         f.write(q(P)); f.write(q(N)); f.write(q(np.concatenate([T, W[:, None]], 1)))
         f.write(np.clip(np.rint(uv * 65535), 0, 65535).astype("<u2").tobytes())
         f.write(part.tobytes()); f.write(tris.astype("<u2").tobytes())
@@ -496,15 +520,15 @@ def export(ob, name, parts):
 
 def load_model(name):
     """Reads the .bytes file back (exactly like the game does)."""
-    d = open(f"{OUT}/{name}.bytes", "rb").read(); assert d[:4] == b"PBM1"
-    nv, ni, np_ = struct.unpack_from("<iii", d, 4); o = 16
+    d = open(f"{OUT}/{name}.bytes", "rb").read(); assert d[:4] == b"PBM2"
+    nv, ni, np_, flags, glow, broken, husk = struct.unpack_from("<iiiifff", d, 4); o = 32
     def take(dt, count):
         nonlocal o
         a = np.frombuffer(d, dt, count, o); o += a.nbytes; return a
     P = take("<i2", nv * 3).reshape(-1, 3) / 32767; N = take("<i2", nv * 3).reshape(-1, 3) / 32767; T = take("<i2", nv * 4).reshape(-1, 4) / 32767
     uv = take("<u2", nv * 2).reshape(-1, 2) / 65535; part = take("u1", nv); tris = take("<u2", ni).reshape(-1, 3); parts = take("<f4", np_ * 12).reshape(-1, 12)
     assert o == len(d)
-    return dict(P=P, N=N, T=T, uv=uv, part=part, tris=tris.astype(np.int64), parts=parts.astype(np.float64))
+    return dict(P=P, N=N, T=T, uv=uv, part=part, tris=tris.astype(np.int64), parts=parts.astype(np.float64), flags=flags, glow=glow, broken=broken, husk=husk)
 
 def posed(m, damage):
     """The model's positions and normals at this damage, in Unity space with the file's own numbers (the same maths as PixelBlockModels.Pose)."""
@@ -546,8 +570,9 @@ def look_from(yaw, pitch, dist=4.6, at=(0, 0, 0)):
     c.location = Vector(at) + d * dist
     c.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler() if pitch < 88 else (0, 0, y)
 
-def place(name, damage=0.0, glow=1.0, at=(0, 0, 0), turn=0.0):
+def place(name, damage=0.0, glow=None, at=(0, 0, 0), turn=0.0):
     m = load_model(name); P, N = posed(m, damage)
+    if glow is None: glow = m["glow"] + (m["broken"] - m["glow"]) * damage
     back = lambda v: np.stack([-v[:, 0], -v[:, 2], v[:, 1]], -1)
     ob = fast_mesh(name, back(P), m["tris"][:, ::-1])
     me = ob.data
@@ -560,7 +585,10 @@ def place(name, damage=0.0, glow=1.0, at=(0, 0, 0), turn=0.0):
     mask = tex("Mask.png", True); sep = n.node("ShaderNodeSeparateColor"); n.put(sep.inputs[0], mask.outputs[0])
     nm = n.node("ShaderNodeNormalMap"); n.put(nm.inputs[1], tex("Normal.jpg", True).outputs[0])
     rough = n.math("SUBTRACT", 1.0, mask.outputs[1])
-    mat = n.done(tex("Color.jpg", False).outputs[0], sep.outputs[0], rough, tex("Glow.jpg", False).outputs[0] if os.path.exists(f"{OUT}/{name}_Glow.jpg") else (0, 0, 0), nm.outputs[0])
+    see = m["flags"] & SEE; col = tex("Color.png" if see else "Color.jpg", False)
+    shine = tex("Glow.jpg", False).outputs[0] if os.path.exists(f"{OUT}/{name}_Glow.jpg") else (0, 0, 0)
+    if see and not isinstance(shine, tuple): d = n.node("ShaderNodeVectorMath"); d.operation = "DIVIDE"; n.put(d.inputs[0], shine); n.put(d.inputs[1], n.math("MAXIMUM", col.outputs[1], 0.05)); shine = d.outputs[0]    # (Blender dims glow on clear parts, Unity does not: save_maps)
+    mat = n.done(col.outputs[0], sep.outputs[0], rough, shine, nm.outputs[0], col.outputs[1] if see else 1.0)
     n.bsdf.inputs["Emission Strength"].default_value = glow
     me.materials.append(mat)
     ob.location = at; ob.rotation_euler = (0, 0, math.radians(turn))
@@ -573,7 +601,7 @@ def ground(z=-0.5, color=(0.09, 0.1, 0.13)):
 def shoot(path):
     bpy.context.scene.render.filepath = path; bpy.ops.render.render(write_still=True)
 
-def sheet(name, path, damages=(0, 0.5, 1), glow=lambda d: 0.4 + 2.2 * d, res=460, samples=40, turn=-32):
+def sheet(name, path, damages=(0, 0.5, 1), glow=lambda d: None, res=460, samples=40, turn=-32):
     """A contact sheet: 3/4 view and straight down, one column per damage."""
     rows = []
     for yaw, pitch, dist in ((turn, 32, 4.7), (0, 89, 4.7)):
@@ -618,14 +646,15 @@ def rounded_box(p, half, r):
     q = np.abs(p) - (np.asarray(half, np.float32) - r)
     return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - r
 
-def low_from(high, tris, name):
-    """A game mesh with about 'tris' triangles that keeps the high mesh's shape and part numbers."""
+def low_from(high, tris, name, calm=0):
+    """A game mesh with about 'tris' triangles that keeps the high mesh's shape and part numbers. calm = smoothing rounds first, so tiny steps and folds don't eat the triangles (the bake still shows them)."""
     ob = high.copy(); ob.data = high.data.copy(); ob.name = name; bpy.context.scene.collection.objects.link(ob)
+    if calm: modify(ob, "SMOOTH", factor=0.5, iterations=calm)
     modify(ob, "DECIMATE", ratio=min(1.0, tris / max(1, len(ob.data.polygons))))
     ob.data.polygons.foreach_set("use_smooth", np.ones(len(ob.data.polygons), bool)); ob.data.update()
     return ob
 
-def bake_apart(pairs, name, unwrapping, size, extrusion, ray):
+def bake_apart(pairs, name, unwrapping, size, extrusion, ray, channels=("normal", "color", "metal", "rough", "emit")):
     """Bakes [(high, low)...]: every pair stands on its own spot while baking, so rays never hit a neighbour. Returns the joined low mesh (back in place) and the maps."""
     spot = lambda k: np.stack([(k % 8) * 1.7, (k // 8) * 1.7, k * 0.0], -1)
     for i, pair in enumerate(pairs):
@@ -635,6 +664,6 @@ def bake_apart(pairs, name, unwrapping, size, extrusion, ray):
     # hidden faces go first (judged with the pieces in place), then the UVs
     set_coords(low, coords(low) - off); unwrapping(low); off = spot(np.rint(get_attr(low, "slot")).astype(int)); rest = coords(low)
     set_coords(low, rest + off)
-    maps = bake(low, high, size, extrusion, ray)
+    maps = bake(low, high, size, extrusion, ray, channels=channels)
     bpy.data.objects.remove(high); set_coords(low, rest)
     return low, maps

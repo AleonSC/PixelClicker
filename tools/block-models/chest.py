@@ -329,5 +329,5 @@ if __name__ == "__main__":
     pose(low, PARTS, 0.0, rest); ao_shut = bake_ao(low, size // 2, 48, 0.22)
     ao = np.where(ao_shut < 0.12, ao_open, np.minimum(1, ao_shut * 0.7 + ao_open * 0.3))   # the outside keeps the shut chest's shadows, the treasure the open one's
     save_maps("Treasure", maps, ao, size, 0.85, 0.5, 0.9)
-    export(low, "Treasure", PARTS)
+    export(low, "Treasure", PARTS, (0.35, 1.6))
     if os.environ.get("SAVE_BLEND"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVE_BLEND"], compress=True)

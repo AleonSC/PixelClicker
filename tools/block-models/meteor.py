@@ -133,5 +133,5 @@ if __name__ == "__main__":
     low, maps = bake_apart(pairs, "Meteor", uvs, size, 0.022, 0.05)
     rest = coords(low); pose(low, parts, 0.35, rest); ao = bake_ao(low, size // 2, 48, 0.16); set_coords(low, rest)
     save_maps("Meteor", maps, ao, size, 0.7)
-    export(low, "Meteor", parts)
+    export(low, "Meteor", parts, (0.6, 2.6), 1.0)
     if os.environ.get("SAVE_BLEND"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVE_BLEND"], compress=True)
