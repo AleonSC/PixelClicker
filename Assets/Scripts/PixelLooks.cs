@@ -39,19 +39,20 @@ public static partial class PixelLooks
         root.layer = parent.gameObject.layer;
         Vector3 size = cube.bounds.size;
         Vector3 centre = cube.bounds.center;
+        bool model = PixelBlockModels.Has(look), flat = !model || PixelBlockModels.IsFlat(look);   // (a Blender model has its own edges, face circles, inner cubes, sprout, map and core; only the moving effects are added)
 
         if (look.flames) PixelFlames.Attach(root.transform, centre, size);
         if (look.radiation) PixelRadiationFx.Attach(root.transform, centre, size);
         if (look.cometTail) PixelCometFx.Attach(root.transform, centre, size);
         if (look.windFx) PixelVacuumFx.Attach(root.transform, centre, size);
-        if (look.bottleMap) PixelBottleMap.Attach(root.transform, centre, size, baseMaterial);
+        if (look.bottleMap && !model) PixelBottleMap.Attach(root.transform, centre, size, baseMaterial);
         if (look.gelFx) PixelGelFx.Attach(root.transform, centre, size);
         if (look.sunFx) PixelSunFx.Attach(root.transform, centre, size);
         if (look.farmFx != PixelLook.FarmAmbient.None) PixelFarmFx.Attach(root.transform, centre, size, look.farmFx);
         if (look.obsidianFx) PixelObsidianFx.Attach(root.transform, centre, size);
         if (look.electricFx != PixelLook.ElectricAmbient.None) PixelElectricFx.Attach(root.transform, centre, size, look.electricFx);
 
-        if (look.outline)
+        if (look.outline && !model)
         {
             Color c = look.outlineUsesTierColor ? new Color(tierColor.r, tierColor.g, tierColor.b, 1f) : look.outlineColor;
             if (Mathf.Abs(look.outlineShade) > 0.001f)
@@ -72,7 +73,7 @@ public static partial class PixelLooks
             mr.receiveShadows = false;
         }
 
-        if (look.faceCircles)
+        if (look.faceCircles && !model)
         {
             GameObject circles = new GameObject("Face Circles", typeof(MeshFilter), typeof(MeshRenderer));
             circles.transform.SetParent(root.transform, false);
@@ -98,7 +99,7 @@ public static partial class PixelLooks
             kr.receiveShadows = false;
         }
 
-        if (look.starCubes > 0)
+        if (look.starCubes > 0 && !model)
         {
             GameObject stars = new GameObject("Dragon Stars", typeof(MeshFilter), typeof(MeshRenderer));
             stars.transform.SetParent(root.transform, false);
@@ -111,14 +112,14 @@ public static partial class PixelLooks
             sr.receiveShadows = false;
         }
 
-        if (look.shine)
+        if (look.shine && flat)
         {
             GameObject shine = new GameObject("Shine", typeof(MeshFilter), typeof(MeshRenderer));
             shine.transform.SetParent(root.transform, false);
             shine.transform.localPosition = centre;
             shine.layer = root.layer;
             MeshFilter sf = shine.GetComponent<MeshFilter>();
-            sf.sharedMesh = ShineMesh(size, look.jagged, (int)look.type);
+            sf.sharedMesh = ShineMesh(size, look.jagged && !model, (int)look.type);
             MeshRenderer shr = shine.GetComponent<MeshRenderer>();
             shr.sharedMaterial = OverlayMaterial(); // unlit, alpha-blended vertex colours
             shr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -126,7 +127,7 @@ public static partial class PixelLooks
             shine.AddComponent<PixelLookShine>();
         }
 
-        if (look.sprout)
+        if (look.sprout && !model)
         {
             GameObject sprout = new GameObject("Sprout", typeof(MeshFilter), typeof(MeshRenderer));
             sprout.transform.SetParent(root.transform, false);
@@ -152,7 +153,7 @@ public static partial class PixelLooks
             bolts.AddComponent<PixelLookLightning>().Setup(size, look.lightningCoreColor, look.lightningGlowColor, look.lightningJitter);
         }
 
-        if (look.darkMatter && baseMaterial != null)
+        if (look.darkMatter && baseMaterial != null && !model)
         {
             GameObject core = new GameObject("Dark Matter Core", typeof(MeshFilter), typeof(MeshRenderer));
             core.transform.SetParent(root.transform, false);

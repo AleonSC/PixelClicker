@@ -3,8 +3,8 @@
 //   Part of partial class PixelClicker: how the block on the cube LOOKS - its mesh per Pixel Look (BaseMesh, MeshFor), colour / texture /
 //   surface (RenderColor, ApplyLookTexture, ApplyLookSurface, ApplyPixelColor, ApplyTierLook), damage cracks (SetLiveDamage), the glow
 //   shell / halo / point light for glowing tiers (UpdateGlowShell, AnimateGlowShell, UpdateGlowLight), materials (MaterialForTier,
-//   GetGlowMaterial, BuildTransparentMaterial, CreateVisualMaterial). A look with a Blender model (PixelLook.blockModel) takes its mesh, material and
-//   hit animation from PixelBlockModels.cs instead. Which look a type has lives in PixelLooks.cs; the saved list's
+//   GetGlowMaterial, BuildTransparentMaterial, CreateVisualMaterial). A block with a Blender model (nearly all of them) takes its mesh, material, glow and
+//   hit animation from PixelBlockModels.cs instead (UseBlenderModels switches back to the old looks). Which look a type has lives in PixelLooks.cs; the saved list's
 //   fix-ups in PixelClickerLookFixups.cs. Split out of PixelClicker.cs (no behaviour change).
 // ---------------------------------------------------
 using Unity.Profiling;
@@ -81,7 +81,7 @@ public partial class PixelClicker
         Mesh basic = BaseMesh();
         if (look != null && basic != null)
         {
-            if (PixelBlockModels.Has(look)) return PixelBlockModels.MeshAt(look.blockModel, damage, basic);
+            if (PixelBlockModels.Has(look)) return PixelBlockModels.MeshAt(look.type, damage, basic);
             if (look.vacuumContainer) return PixelVacuumMesh.Get(basic);
             if (look.blob) return PixelGelFx.BlobMesh(basic);
             if (look.jagged) return PixelRockMesh.Get(basic, (int)look.type);
@@ -148,11 +148,22 @@ public partial class PixelClicker
         block.SetTexture("_MainTex", tex);
     }
 
-    /// <summary>How strongly a look lights itself: its own emission, or a Blender model's glow at this damage (0..1).</summary>
-    private static float LookEmission(PixelLook look, float damage)
+    /// <summary>
+    /// The light a block gives off: a glowing tier's own colour x its glow, a look's plain self-lighting in the drawn colour, or - for a Blender model - white x the model's glow
+    /// at this damage (0..1), because its glow picture has the colours. breath = the slow pulse of a glowing tier.
+    /// </summary>
+    private static Color BlockEmission(PixelTier tier, PixelLook look, Color drawn, float damage, float breath = 1f)
     {
-        if (look == null) return 0f;
-        return PixelBlockModels.Has(look) ? Mathf.Lerp(look.modelGlow, look.modelGlowBroken, damage) : look.emission;
+        if (PixelBlockModels.Has(look)) return Color.white * (PixelBlockModels.GlowAt(look, damage) * (tier.glow ? breath : 1f));
+        if (tier.glow) return new Color(tier.color.r, tier.color.g, tier.color.b, 1f) * (tier.glowIntensity * breath * (look != null ? look.glowScale : 1f));
+        return new Color(drawn.r, drawn.g, drawn.b, 1f) * (look != null ? look.emission : 0f);
+    }
+
+    /// <summary>Are the blocks drawn with their Blender models (PixelBlockModels) or with their old looks? Changing it shows at once on the cube; husks and pictures follow as they are made again.</summary>
+    public bool UseBlenderModels
+    {
+        get => useBlenderModels;
+        set { useBlenderModels = value; PixelBlockModels.On = value; RefreshLooks(); }
     }
 
     /// <summary>A hit on a tough pixel: cracks spread over the live cube, or its Blender model's parts move (level 0 = undamaged, max = about to break).</summary>
@@ -162,7 +173,7 @@ public partial class PixelClicker
         {
             liveModelDamage = Mathf.Clamp01(level / (float)Mathf.Max(1, NeededClicks(tier)));
             if (liveModel == null) liveModel = pixelRenderer.gameObject.AddComponent<PixelBlockModelLive>();
-            liveModel.Hit(activeLook.blockModel, BaseMesh(), liveModelDamage);
+            liveModel.Hit(activeLook.type, BaseMesh(), liveModelDamage);
             ApplyPixelColor(currentColor, false);   // (the glow grows with the damage)
             return;
         }
@@ -216,7 +227,7 @@ public partial class PixelClicker
     private PixelType liveGlowShellType = (PixelType)(-1);
 
     /// <summary>Does this tier get the build-proof glow shell (glowing or emissive, and not see-through)?</summary>
-    private bool WantsGlowShell(PixelTier tier, PixelLook look) => glowShell && glowShellAlpha > 0f && IsGlowingSolid(tier, look);
+    private bool WantsGlowShell(PixelTier tier, PixelLook look) => glowShell && glowShellAlpha > 0f && IsGlowingSolid(tier, look) && !PixelBlockModels.Has(look);   // (a Blender model has its own glow picture: a shell would only fog it)
 
     /// <summary>Does this tier get the soft glow halo (glowing or emissive, not see-through, and the halo is not hidden)?</summary>
     private bool WantsGlowHalo(PixelTier tier, PixelLook look) => glowHalo && IsGlowingSolid(tier, look);
@@ -224,7 +235,7 @@ public partial class PixelClicker
     private static bool IsGlowingSolid(PixelTier tier, PixelLook look)
     {
         if (tier == null) return false;
-        bool glowing = tier.glow || (look != null && look.emission > 0f);
+        bool glowing = tier.glow || (look != null && look.emission > 0f && !PixelBlockModels.Has(look));
         bool seeThrough = tier.translucent || (look != null && look.forceTranslucent);
         return glowing && !seeThrough;
     }
@@ -294,23 +305,14 @@ public partial class PixelClicker
 
         ApplyLookSurface(propertyBlock, activeLook);
 
-        // Glowing tiers: emission follows the colour (and breathes). Black emission = off for everything else.
-        if (activeGlow > 0f)
-        {
-            float breath = GlowBreath(activeGlowType, Time.time);
-            float scale = activeLook != null ? activeLook.glowScale : 1f;
-            Color emission = new Color(color.r, color.g, color.b, 1f) * (activeGlow * breath * scale);
-            propertyBlock.SetColor("_EmissionColor", emission);
-        }
-        else if (LookEmission(activeLook, liveModelDamage) > 0f)
-        {
-            // Plain self-lighting from the look (so e.g. white pixels stand out), or a Blender model's glowing parts.
-            propertyBlock.SetColor("_EmissionColor", new Color(color.r, color.g, color.b, 1f) * LookEmission(activeLook, liveModelDamage));
-        }
+        // Self-light: a Blender model's glowing parts, a glowing tier (follows the colour and breathes), or plain self-lighting from the look (so e.g. white pixels stand out). Black = none.
+        float breath = activeGlow > 0f ? GlowBreath(activeGlowType, Time.time) : 1f;
+        if (PixelBlockModels.Has(activeLook))
+            propertyBlock.SetColor("_EmissionColor", Color.white * (PixelBlockModels.GlowAt(activeLook, liveModelDamage) * breath));
+        else if (activeGlow > 0f)
+            propertyBlock.SetColor("_EmissionColor", new Color(color.r, color.g, color.b, 1f) * (activeGlow * breath * (activeLook != null ? activeLook.glowScale : 1f)));
         else
-        {
-            propertyBlock.SetColor("_EmissionColor", Color.black);
-        }
+            propertyBlock.SetColor("_EmissionColor", new Color(color.r, color.g, color.b, 1f) * (activeLook != null ? activeLook.emission : 0f));
         pixelRenderer.SetPropertyBlock(propertyBlock);
     }
 
@@ -319,7 +321,7 @@ public partial class PixelClicker
     {
         Material wanted = defaultMaterial;
         if (tier.materialOverride != null) wanted = tier.materialOverride;
-        else if (PixelBlockModels.Has(LookOf(tier))) return PixelBlockModels.MaterialFor(LookOf(tier).blockModel, defaultMaterial);
+        else if (PixelBlockModels.Has(LookOf(tier))) return PixelBlockModels.MaterialFor(tier.type, defaultMaterial);
         else if ((tier.translucent || (LookOf(tier) != null && LookOf(tier).forceTranslucent)) && defaultMaterial != null)
         {
             if (transparentMaterial == null) transparentMaterial = BuildTransparentMaterial(defaultMaterial);

@@ -6,6 +6,7 @@
 //   scene's data is old, so in practice they run each time). New look changes add the next step at the END with the next number.
 //   The steps are grouped into RunLookFixupsTo<N>() methods (called in order from RunLookFixups) only to keep each method short: a new step goes at
 //   the end of the last group (start a new group, called last, when that one passes ~130 lines or ~35 branches: about 5 steps).
+//   After the steps AddMissingLooks gives every pixel type without a look its built-in (or a plain) one, so a NEW type needs no step of its own.
 //   Split out of Awake in PixelClicker.cs (no behaviour change).
 // ---------------------------------------------------
 using System;
@@ -38,6 +39,7 @@ public partial class PixelClicker
         RunLookFixupsTo60();
         RunLookFixupsTo65();
         RunLookFixupsTo70();
+        AddMissingLooks();
     }
 
     /// <summary>Look fix-up steps 3, 4, 5, 6, 7, 8 (in this order; part of RunLookFixups).</summary>
@@ -880,26 +882,30 @@ public partial class PixelClicker
         }
     }
 
-    /// <summary>Look fix-up step 66 (part of RunLookFixups; the next ones up to 70 go here).</summary>
+    /// <summary>Look fix-up steps 66, 67 (part of RunLookFixups; the next ones up to 70 go here).</summary>
     private void RunLookFixupsTo70()
     {
-        if (looksVersion < 66)
+        // (66 gave Treasure, Meteor and the Great Oak their Blender models; since 67 every type has one, found by its name.)
+        if (looksVersion < 67)
         {
-            // Treasure, Meteor and the Great Oak are drawn with models made in Blender (PixelBlockModels.cs); the rest of their saved looks stays as it is.
-            System.Collections.Generic.List<PixelLook> list66 = new System.Collections.Generic.List<PixelLook>(looks ?? new PixelLook[0]);
-            PixelLook[] defaults66 = PixelLooks.CreateDefaults();
-            foreach (PixelType t in new[] { PixelType.Treasure, PixelType.Meteor, PixelType.GreatOak })
-            {
-                PixelLook def = PixelLooks.Find(defaults66, t), saved = PixelLooks.Find(list66.ToArray(), t);
-                if (def == null) continue;
-                if (saved == null) { list66.Add(def); continue; }
-                saved.blockModel = def.blockModel;
-                saved.modelGlow = def.modelGlow;
-                saved.modelGlowBroken = def.modelGlowBroken;
-                saved.modelHuskDamage = def.modelHuskDamage;
-            }
-            looks = list66.ToArray();
-            looksVersion = 66;
+            // Every block has a Blender model that brings its own glow and husk numbers (PixelBlockModels.cs): the looks saved before carry other numbers in these fields.
+            foreach (PixelLook l in looks ?? new PixelLook[0])
+                if (l != null) l.modelGlow = l.modelGlowBroken = l.modelHuskDamage = -1f;
+            looksVersion = 67;
         }
+    }
+
+    /// <summary>Every pixel type needs a look to be drawn with its Blender model: types the list does not have get their built-in look (or a plain one).</summary>
+    private void AddMissingLooks()
+    {
+        List<PixelLook> list = new List<PixelLook>(looks ?? new PixelLook[0]);
+        PixelLook[] defaults = null;
+        foreach (PixelType t in (PixelType[])Enum.GetValues(typeof(PixelType)))
+        {
+            if (PixelLooks.Find(looks, t) != null) continue;
+            if (defaults == null) defaults = PixelLooks.CreateDefaults();
+            list.Add(PixelLooks.Find(defaults, t) ?? new PixelLook { type = t });
+        }
+        if (list.Count != (looks != null ? looks.Length : 0)) looks = list.ToArray();
     }
 }

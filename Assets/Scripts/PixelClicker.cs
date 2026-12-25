@@ -146,7 +146,10 @@ public partial class PixelClicker : MonoBehaviour
     [Tooltip("Turn the per-type looks below on or off (colour/finish, neon outline, dark matter, glass shatter).")]
     [SerializeField] private bool useLooks = true;
 
-    [Tooltip("Extra look of each pixel type: finish, outline, dark-matter core, shatter. A type not listed here looks as its tier says.")]
+    [Tooltip("Draw every block with its model made in Blender (PixelBlockModels). Off = all blocks show their old looks (cube, drawn texture, outline), which are kept as a backup; 'Old Look' in a type's look does it for one type.")]
+    [SerializeField] private bool useBlenderModels = true;
+
+    [Tooltip("Extra look of each pixel type: finish, outline, dark-matter core, shatter. A type not listed here gets its built-in look when the game starts.")]
     [SerializeField] private PixelLook[] looks = PixelLooks.CreateDefaults();
 
     [Min(0f)]
@@ -925,6 +928,7 @@ public partial class PixelClicker : MonoBehaviour
         PixelSystems.AddMissing(gameObject);   // every system component not already in the scene (the list and their groups: PixelSystems.cs)
         PixelHuskPool.Enabled = huskPooling;
         PixelHuskPool.MaxPooled = huskPoolSize;
+        PixelBlockModels.On = useBlenderModels;
         if (pixelTransform == null) pixelTransform = transform;
         if (pixelRenderer == null) pixelRenderer = pixelTransform.GetComponentInChildren<Renderer>();
         if (targetCamera == null) targetCamera = Camera.main;
@@ -1189,6 +1193,7 @@ public partial class PixelClicker : MonoBehaviour
     {
         PixelHuskPool.Enabled = huskPooling;
         PixelHuskPool.MaxPooled = huskPoolSize;
+        PixelBlockModels.On = useBlenderModels;
         if (tiers != null && tiers.Length > 0)
             activeTierIndex = Mathf.Clamp(activeTierIndex, 0, tiers.Length - 1);
         materializeDuration = Mathf.Max(0f, materializeDuration);

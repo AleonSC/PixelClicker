@@ -77,8 +77,7 @@ public static partial class PixelLooks
 
             // Meteor: a dark cratered rock whose lava cracks glow brighter with every hit; embers rise off it and the old pixel streaks away trailing fire.
             new PixelLook { type = PixelClicker.PixelType.Meteor, useColor = true, color = Color.white,
-                            metallic = 0f, smoothness = 0.2f, damageCracks = true, meteorTexture = true, cometTail = true, jagged = true,
-                            blockModel = PixelLook.BlockModel.Meteor, modelGlow = 0.6f, modelGlowBroken = 2.6f, modelHuskDamage = 1f },   // (crust plates over lava; the flying husk is fully cracked)
+                            metallic = 0f, smoothness = 0.2f, damageCracks = true, meteorTexture = true, cometTail = true, jagged = true },
 
             // Solar: a clean golden sun-cube with a turning corona; the old pixel hovers and pays a trickle.
             new PixelLook { type = PixelClicker.PixelType.Solar, useColor = true, color = Color.white,
@@ -138,7 +137,7 @@ public static partial class PixelLooks
         {
             // Treasure: a wooden chest with gold bands and a lock; the lid of its Blender model swings open on the gold as you hit it (without the model: light leaks from the lid).
             new PixelLook { type = PixelClicker.PixelType.Treasure, useColor = true, color = Color.white, metallic = 0.25f, smoothness = 0.4f,
-                            damageCracks = true, chestTexture = true, blockModel = PixelLook.BlockModel.Treasure, modelGlow = 0.35f, modelGlowBroken = 1.6f },
+                            damageCracks = true, chestTexture = true },
 
             // Hazard blocks: the Pest (a dark, buzzing lump that cracks as you hit it) and the Gas Pocket (a wobbling yellow-green bubble of gas).
             // The Pest: a spiky black carapace in hazard stripes with glowing red eyes that multiply as you hit it; it twitches and bugs crawl over it.
@@ -189,7 +188,7 @@ public static partial class PixelLooks
             new PixelLook { type = PixelClicker.PixelType.Pesticide, useColor = true, color = new Color(0.72f, 0.88f, 0.22f, 1f), metallic = 0.1f, smoothness = 0.55f, emission = 0.12f, basicSurface = PixelLook.BasicSurface.Mosaic, shine = true },
             new PixelLook { type = PixelClicker.PixelType.Whetstone, customPhysics = true, bounce = 0.05f, friction = 0.9f, gravityMultiplier = 1f, useColor = true, color = new Color(0.62f, 0.68f, 0.76f, 1f), metallic = 0.25f, smoothness = 0.4f, blockSurface = PixelLook.BlockSurface.Stone, shine = true },
             new PixelLook { type = PixelClicker.PixelType.GreatOak, customPhysics = true, bounce = 0.05f, friction = 0.9f, gravityMultiplier = 1f, useColor = true, color = new Color(0.42f, 0.3f, 0.18f, 1f), metallic = 0f, smoothness = 0.08f, blockSurface = PixelLook.BlockSurface.Wood,
-                            jagged = true, farmFx = PixelLook.FarmAmbient.Leaves, blockModel = PixelLook.BlockModel.GreatOak, modelHuskDamage = 0.35f },   // (the trunk splits into wedges as you chop)
+                            jagged = true, farmFx = PixelLook.FarmAmbient.Leaves },   // (the trunk splits into wedges as you chop)
             new PixelLook { type = PixelClicker.PixelType.WoodChips, customPhysics = true, bounce = 0.05f, friction = 0.9f, gravityMultiplier = 1f, useColor = true, color = new Color(0.82f, 0.62f, 0.36f, 1f), metallic = 0f, smoothness = 0.05f, basicSurface = PixelLook.BasicSurface.Grain, jagged = true },
             new PixelLook { type = PixelClicker.PixelType.Mold, useColor = true, color = new Color(0.62f, 0.92f, 0.78f, 1f), metallic = 0f, smoothness = 0.02f, emission = 0.28f, basicSurface = PixelLook.BasicSurface.Grain,
                             outline = true, outlineUsesTierColor = false, outlineBevel = true, outlineThickness = 0.05f, outlineShadeOfTier = true, outlineShade = 0.35f, outlineStrength = 0.6f,

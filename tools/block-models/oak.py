@@ -211,5 +211,5 @@ if __name__ == "__main__":
     low, maps = bake_apart(pairs, "GreatOak", uvs, size, 0.018, 0.045)
     rest = coords(low); pose(low, parts, 0.0, rest); shut = bake_ao(low, size // 2, 40, 0.20); pose(low, parts, 1.0, rest); wide = bake_ao(low, size // 2, 40, 0.20); set_coords(low, rest)
     save_maps("GreatOak", maps, np.where(shut < 0.10, wide, np.minimum(1, 0.65 * shut + 0.35 * wide)), size, 0.75)
-    export(low, "GreatOak", parts)
+    export(low, "GreatOak", parts, (0.0, 0.0), 0.35)
     if os.environ.get("SAVE_BLEND"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["SAVE_BLEND"], compress=True)

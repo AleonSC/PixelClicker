@@ -64,24 +64,21 @@ public class PixelLook
     [Tooltip("Tough pixels (several clicks to collect): white cracks spread over the pixel with every hit, more with each click.")]
     public bool damageCracks = false;
 
-    /// <summary>The blocks modelled in Blender (PixelBlockModels.cs; the names are the files in Resources/BlockModels). New ones go at the end.</summary>
-    public enum BlockModel { None = 0, Treasure = 1, Meteor = 2, GreatOak = 3 }
-
     [Header("Blender model")]
-    [Tooltip("Draw this model (made in Blender, Resources/BlockModels) instead of a cube. It has its own textures and its parts move as the block is hit; the settings above are only used when it is None or its files are missing.")]
-    public BlockModel blockModel = BlockModel.None;
+    [Tooltip("Every block has a model made in Blender (Resources/BlockModels, named after the pixel type). Tick this to draw this type's OLD look instead (the settings above and below). 'Use Blender Models' on PixelClicker switches all of them at once.")]
+    public bool oldLook = false;
 
-    [Min(0f)]
-    [Tooltip("Blender model: how strongly its glowing parts (lava, gold, gem) shine while the block is whole.")]
-    public float modelGlow = 0.5f;
+    [Range(-1f, 5f)]
+    [Tooltip("Blender model: how strongly its glowing parts (lava, lamps, eyes) shine while the block is whole. -1 = as the model was made.")]
+    public float modelGlow = -1f;
 
-    [Min(0f)]
-    [Tooltip("Blender model: how strongly they shine when the block is about to break.")]
-    public float modelGlowBroken = 2f;
+    [Range(-1f, 5f)]
+    [Tooltip("Blender model: how strongly they shine when the block is about to break. -1 = as the model was made.")]
+    public float modelGlowBroken = -1f;
 
-    [Range(0f, 1f)]
-    [Tooltip("Blender model: how broken the husks look (0 = whole, 1 = fully opened).")]
-    public float modelHuskDamage = 0f;
+    [Range(-1f, 1f)]
+    [Tooltip("Blender model: how broken the husks look (0 = whole, 1 = fully opened). -1 = as the model was made.")]
+    public float modelHuskDamage = -1f;
 
     [Header("Outline")]
     [Tooltip("Draw glowing neon lines along the 12 edges of the cube.")]
