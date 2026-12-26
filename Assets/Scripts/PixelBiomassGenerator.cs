@@ -121,6 +121,15 @@ public class PixelBiomassGenerator : MonoBehaviour, IPixelSocketDevice, IPixelHu
 
     private static GameObject Build(PixelClicker clicker, bool ghost, bool colliders, float size)
     {
+        GameObject root = BuildPlain(clicker, ghost, colliders, size);
+        bool small = size < 0.95f;   // (two models: the pocket one's firebox is wide next to its tank)
+        PixelDeviceModels.Dress(clicker, root, small ? "PocketBiomassGenerator" : "BiomassGenerator", ghost, 0.35f, null, Vector3.one * (size / (small ? 0.7f : 1.2f)));
+        return root;
+    }
+
+    /// <summary>The same out of plain parts: its colliders and moving parts (the Blender model is hung on them, PixelDeviceModels).</summary>
+    private static GameObject BuildPlain(PixelClicker clicker, bool ghost, bool colliders, float size)
+    {
         float u = Unit(clicker) * Mathf.Max(0.3f, size);
         PixelFactoryKit kit = new PixelFactoryKit(clicker, ghost);
         GameObject root = new GameObject(ghost ? "Biomass Generator (Preview)" : "Biomass Generator");

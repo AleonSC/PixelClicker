@@ -76,6 +76,7 @@ public class PixelTrashCan : MonoBehaviour, IPixelSocketDevice, IPixelHuskRoom
         // A thin teal ring on the floor showing how far the suction reaches (it pulses).
         GameObject r = k.Cyl("Reach Ring", transform, new Vector3(0f, 0.012f * u, 0f), 2.5f * u, 0.012f * u, new Color(teal.r, teal.g, teal.b, 0.35f), default, 0f, 0.9f);
         ring = r.transform;
+        PixelDeviceModels.Dress(clicker, gameObject, "TrashCan", ghost, 0.35f, null, Vector3.one * (u / 0.5f));   // (the Blender model on top of these parts)
     }
 
     private void OnEnable() { if (clicker == null) clicker = PixelFind.First<PixelClicker>(); PixelCouplings.Register(this); if (!all.Contains(this)) all.Add(this); }

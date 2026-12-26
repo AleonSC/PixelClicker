@@ -64,6 +64,14 @@ public class PixelSolarPanel : MonoBehaviour
 
     private static GameObject Build(PixelClicker c, bool ghost)
     {
+        GameObject root = BuildPlain(c, ghost);
+        PixelDeviceModels.Dress(c, root, "SolarPanel", ghost, 0.35f);
+        return root;
+    }
+
+    /// <summary>The same out of plain parts: its colliders and moving parts (the Blender model is hung on them, PixelDeviceModels).</summary>
+    private static GameObject BuildPlain(PixelClicker c, bool ghost)
+    {
         float u = c.OldPixelWorldSize;
         PixelFactoryKit k = new PixelFactoryKit(c, ghost);
         GameObject root = new GameObject("Solar Panel");

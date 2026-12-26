@@ -12,7 +12,7 @@
 //   * Save writes <persistentDataPath>/LookStudio/<Type>.json (Load saved brings it back; 'Use my saved looks' re-applies every saved file when the game starts) and
 //     <Type>.cs.txt = the look as a C# 'new PixelLook { ... }' line (only the fields that differ from a blank look) + the Block values, also copied to the clipboard.
 //     Paste that to Claude (or name the file) and it goes into PixelLooks.CreateDefaults + a looksVersion step = the official look for everyone.
-//   * 'Blender models' at the top right = PixelClicker.UseBlenderModels: untick it to see every block's old look (kept as a backup); 'Old look' in the Blender model section
+//   * 'Blender models' at the top right = PixelClicker.UseBlenderModels: untick it to see every block's and machine's old look (kept as a backup); 'Old look' in the Blender model section
 //     does it for one type. It lasts until the game stops: the tick box on the PixelClicker component is the lasting one.
 //   * Edits are run-time only: leaving Play mode in the Editor drops them unless saved (the PixelClicker component's list is not written back).
 //   Phase 1 = the settings looks already have. Own shapes, own textures and own particle effects are later phases (Todo.txt).
@@ -217,7 +217,7 @@ public class PixelLookStudio : MonoBehaviour
         PlaceTL(blenderModels.GetComponent<RectTransform>(), rx + 434f, 197f, 34f, 34f);
         blenderModels.isOn = clicker.UseBlenderModels;
         blenderModels.onValueChanged.AddListener(ShowBlenderModels);
-        PixelDevTools.Tip(blenderModels.gameObject, "Every block is drawn with its model made in Blender. Untick to see the old looks of all blocks, which are kept as a backup ('Old Look' in the Blender model section below does it for one type). Husks on the floor keep how they look.");
+        PixelDevTools.Tip(blenderModels.gameObject, "Every block, machine and item is drawn with its model made in Blender. Untick to see all the old looks, which are kept as a backup ('Old Look' in the Blender model section below does it for one type). Husks on the floor keep how they look.");
 
         status = PixelDevUI.WrapText(root, "Status", rx, 240f, 468f, 62f, 18f, DimText);
 
@@ -740,13 +740,13 @@ public class PixelLookStudio : MonoBehaviour
         if (built) RefreshAll();
     }
 
-    /// <summary>Switches all blocks between their Blender models and their old looks (until the game stops) and draws the pictures already made again.</summary>
+    /// <summary>Switches all blocks and machines between their Blender models and their old looks (until the game stops) and draws the pictures already made again.</summary>
     private void ShowBlenderModels(bool on)
     {
         if (clicker == null) return;
         clicker.UseBlenderModels = on;
         for (int i = 0; i < clicker.Tiers.Length; i++) PixelTierPicture.Rebuild(clicker, i);
-        SetStatus(on ? "Every block is drawn with its Blender model again." : "Every block shows its old look now, until the game stops or you tick 'Blender models' again.");
+        SetStatus(on ? "Blocks, machines and items are drawn with their Blender models again." : "Blocks, machines and items show their old looks now, until the game stops or you tick 'Blender models' again.");
     }
 
     private static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture) + "f";

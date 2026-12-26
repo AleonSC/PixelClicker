@@ -94,5 +94,6 @@ public class PixelMagnetDevice : PixelPlacedDevice
         }
         Part(PrimitiveType.Cube, "Arch", new Vector3(0f, H - leg * 0.5f, 0f), new Vector3(D * 0.8f + leg, leg, leg), red);
         Part(PrimitiveType.Cube, "Arch Cap", new Vector3(0f, H + leg * 0.02f, 0f), new Vector3(D * 0.8f + leg * 0.6f, leg * 0.25f, leg * 0.7f), silver);
+        PixelDeviceModels.Dress(clicker, root, "Magnet", isPreview, previewOpacity, d.color, new Vector3(d.bodyDiameter / 0.8f, d.bodyHeight / 0.9f, d.bodyDiameter / 0.8f));
     }
 }

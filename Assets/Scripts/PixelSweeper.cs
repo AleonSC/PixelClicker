@@ -126,6 +126,14 @@ public class PixelSweeper : MonoBehaviour, IPixelDeviceInfo
 
     private static GameObject Build(PixelClicker c, bool ghost)
     {
+        GameObject root = BuildPlain(c, ghost);
+        PixelDeviceModels.Dress(c, root, "Sweeper", ghost, 0.35f);
+        return root;
+    }
+
+    /// <summary>The same out of plain parts: its colliders and moving parts (the Blender model is hung on them, PixelDeviceModels).</summary>
+    private static GameObject BuildPlain(PixelClicker c, bool ghost)
+    {
         float u = Unit(c);
         PixelFactoryKit k = new PixelFactoryKit(c, ghost);
         GameObject root = new GameObject(ghost ? "Sweeper (Preview)" : "Sweeper");

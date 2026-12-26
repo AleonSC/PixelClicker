@@ -212,6 +212,7 @@ public class PixelCoupling : MonoBehaviour
         kit.Cyl("Coupling Hose Clamp", t, new Vector3(0f, y, (BellEnd - 0.04f) * u), r + 0.08f * u, 0.13f * u, steel, axis, 0.95f, 0.75f);
         kit.Box("Coupling Hose Clamp Screw", t, new Vector3(0f, y + r + 0.11f * u, (BellEnd - 0.04f) * u), new Vector3(0.13f * u, 0.1f * u, 0.2f * u), steel, default, false, 0.95f, 0.75f);
         kit.Cyl("Coupling Hose Clamp Bolt", t, new Vector3(0f, y + r + 0.11f * u, (BellEnd - 0.04f) * u), 0.035f * u, 0.32f * u, new Color(0.5f, 0.52f, 0.55f, 1f), axis, 0.9f, 0.6f);
+        PixelDeviceModels.Dress(Clicker, hoseAdapter, "CouplingHose", false, 1f, null, Vector3.one * (u / 0.5f));
         ShowBeltParts(false);
         parts = GetComponentsInChildren<Renderer>(true);
     }
@@ -248,6 +249,7 @@ public class PixelCoupling : MonoBehaviour
             GameObject dot = kit.Ball("Coupling Switch", t, new Vector3(0f, 0.5f * u, -0.06f * u), 0.09f * u, new Color(0.3f, 0.95f, 0.95f, 1f), 0.2f, 0.8f);
             switchDot = dot != null ? dot.GetComponent<Renderer>() : null;
         }
+        PixelDeviceModels.Dress(Clicker, gameObject, "Coupling", asGhost, kit.alpha, flange, Vector3.one * (u / 0.5f));   // (the Blender model on top of these parts)
         ShowArrow();
         parts = GetComponentsInChildren<Renderer>(true);
     }

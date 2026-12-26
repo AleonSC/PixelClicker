@@ -501,6 +501,7 @@ public class PixelWoodChipper : MonoBehaviour, IPixelSocketDevice, IPixelDeviceI
 
         if (ghost && withArrow) BuildArrow(root.transform, clicker);
         root.transform.localScale = Vector3.one * scale;
+        PixelDeviceModels.Dress(clicker, root, "WoodChipper", ghost, ghostAlpha, null, Vector3.one / 0.9f);   // (the Blender model on top of these parts; it was drawn at the usual scale of 0.9)
         if (ghost) return root;
 
         PixelWoodChipper chipper = root.AddComponent<PixelWoodChipper>();

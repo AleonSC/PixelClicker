@@ -129,6 +129,7 @@ public class PixelKiln : MonoBehaviour, IPixelSocketDevice, IPixelPanelSubject
         k.Box("Chute Hole", t, new Vector3(-1.88f * u, 0.62f * u, 0f), new Vector3(0.08f * u, 0.45f * u, 0.65f * u), soot, default, false, 0f, 0.1f);
 
         root.transform.localScale = Vector3.one;
+        PixelDeviceModels.Dress(c, root, "Kiln", ghost, 0.35f, null, Vector3.one * (u / 0.5f));   // (the Blender model on top of these parts)
         if (ghost) return root;
 
         PixelKiln kiln = root.AddComponent<PixelKiln>();

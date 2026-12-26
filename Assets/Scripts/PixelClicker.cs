@@ -146,7 +146,7 @@ public partial class PixelClicker : MonoBehaviour
     [Tooltip("Turn the per-type looks below on or off (colour/finish, neon outline, dark matter, glass shatter).")]
     [SerializeField] private bool useLooks = true;
 
-    [Tooltip("Draw every block with its model made in Blender (PixelBlockModels). Off = all blocks show their old looks (cube, drawn texture, outline), which are kept as a backup; 'Old Look' in a type's look does it for one type.")]
+    [Tooltip("Draw every block, machine and item with its model made in Blender (PixelBlockModels, PixelDeviceModels). Off = they all show their old looks, which are kept as a backup; 'Old Look' in a type's look does it for one type.")]
     [SerializeField] private bool useBlenderModels = true;
 
     [Tooltip("Extra look of each pixel type: finish, outline, dark-matter core, shatter. A type not listed here gets its built-in look when the game starts.")]

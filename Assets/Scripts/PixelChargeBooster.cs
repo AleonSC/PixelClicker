@@ -333,5 +333,6 @@ public class PixelChargeBooster : PixelPlacedDevice
         for (int s = -1; s <= 1; s += 2)
             k.Box("Meter Rail", t, new Vector3(mx, mh * 0.5f, s * 0.085f), new Vector3(0.03f, mh, 0.03f), steel, default, false, 0.9f, 0.7f);
         k.Prim(PrimitiveType.Sphere, "Meter Lamp", t, new Vector3(mx, mh + 0.08f, 0f), Vector3.one * 0.07f, glow, default, 0f, 0.8f, false, glow);
+        PixelDeviceModels.Dress(clicker, root, "ChargeBooster", isPreview, previewOpacity, null, new Vector3(d.bodyDiameter / 0.8f, d.bodyHeight / 0.8f, d.bodyDiameter / 0.8f));
     }
 }

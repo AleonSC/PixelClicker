@@ -159,11 +159,11 @@ public partial class PixelClicker
         return new Color(drawn.r, drawn.g, drawn.b, 1f) * (look != null ? look.emission : 0f);
     }
 
-    /// <summary>Are the blocks drawn with their Blender models (PixelBlockModels) or with their old looks? Changing it shows at once on the cube; husks and pictures follow as they are made again.</summary>
+    /// <summary>Are the blocks and the machines drawn with their Blender models (PixelBlockModels, PixelDeviceModels) or with their old looks? Changing it shows at once on the cube; husks and pictures follow as they are made again.</summary>
     public bool UseBlenderModels
     {
         get => useBlenderModels;
-        set { useBlenderModels = value; PixelBlockModels.On = value; RefreshLooks(); }
+        set { useBlenderModels = value; PixelBlockModels.On = value; RefreshLooks(); PixelDeviceDress.ShowAll(value); }
     }
 
     /// <summary>A hit on a tough pixel: cracks spread over the live cube, or its Blender model's parts move (level 0 = undamaged, max = about to break).</summary>

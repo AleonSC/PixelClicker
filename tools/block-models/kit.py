@@ -67,10 +67,12 @@ def curve(points, n):
 # ---------------------------------------------------------------- materials
 
 class M(Nodes):
-    """Nodes with the kit's shortcuts: p = the piece's own coordinates, id = its random number."""
+    """Nodes with the kit's shortcuts: p = the piece's own coordinates, id = its random number. SC = how fine the patterns are (1 = made for a block one unit wide; the device kit sets it)."""
+    SC = 1.0
     def __init__(self, name="Mat"):
         super().__init__(name); self.p = self.attr("gc", True); self.x, self.y, self.z = self.xyz(self.p); self.id = self.attr("id")
-    def fbm(self, scale, detail=4, rough=0.6, squash=None, distort=0.0): return self.noise(self.p if squash is None else self.vscale(self.p, squash), scale, detail, rough, distort)
+    def fbm(self, scale, detail=4, rough=0.6, squash=None, distort=0.0): return self.noise(self.p if squash is None else self.vscale(self.p, squash), scale * self.SC, detail, rough, distort)
+    def bump(self, height, strength=1.0, distance=0.01, normal=None): return super().bump(height, strength, distance / self.SC, normal)
     def abs(self, a): return self.math("ABSOLUTE", a)
     def max(self, a, b): return self.math("MAXIMUM", a, b)
     def min(self, a, b): return self.math("MINIMUM", a, b)
@@ -168,6 +170,7 @@ class Kit:
         """A turned (lathe) piece: profile = [(radius, height)...] along 'axis' from 'at'. local = coordinates (x, y, height) round its own axis. soft = the bake rounds the profile."""
         at, a = np.array(at, float), np.array(axis, float); a /= np.linalg.norm(a); fine = _round_profile(profile) if soft else profile
         hi, lo = lathe_mesh(fine, at, a, mat, 48), lathe_mesh(profile, at, a, mat, seg); gc = None
+        if _facing(hi, at, a) @ _facing(lo, at, a) < 0: hi.data.flip_normals()     # (rounding the profile can change which way lathe_mesh finds 'out': the recipe's own profile decides)
         if local:
             u = np.cross(a, [0, 0, 1] if abs(a[2]) < 0.9 else [1, 0, 0]); u /= np.linalg.norm(u); w = np.cross(a, u); q = coords(hi) - at; gc = np.stack([q @ u, q @ w, q @ a], 1)
         return self.add(hi, part, gc, lo, shell, id)
@@ -258,6 +261,12 @@ class Kit:
         export(low, self.name, self.parts, o["glow"], o["husk"], (SEE if o["see"] else 0) | (FLAT if o["flat"] else 0))
         kb = sum(os.path.getsize(f"{OUT}/{f}") for f in os.listdir(OUT) if f.startswith(self.name + ".") or f.startswith(self.name + "_")) // 1024
         print(f"  {self.name}: {kb} KB in all, baked in {time.time() - t0:.0f} s", flush=True)
+
+def _facing(ob, at, a):
+    """Which way a turned shape faces on the whole: (along its axis, away from it)."""
+    out = np.zeros(2)
+    for p in ob.data.polygons: q = np.array(p.center) - at; r = q - a * (q @ a); n = np.array(p.normal); out += p.area * np.array([n @ a, (n @ r) / max(1e-6, np.linalg.norm(r))])
+    return out
 
 def _round_profile(profile):
     """The profile with its corners rounded a little (for the bake)."""

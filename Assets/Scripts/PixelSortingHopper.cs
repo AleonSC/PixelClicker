@@ -192,6 +192,14 @@ public class PixelSortingHopper : MonoBehaviour, IPixelDeviceInfo, IPixelTierPic
 
     private static GameObject Build(PixelClicker clicker, bool ghost, bool colliders)
     {
+        GameObject root = BuildPlain(clicker, ghost, colliders);
+        PixelDeviceModels.Dress(clicker, root, "SortingHopper", ghost, 0.35f);
+        return root;
+    }
+
+    /// <summary>The same out of plain parts: its colliders and moving parts (the Blender model is hung on them, PixelDeviceModels).</summary>
+    private static GameObject BuildPlain(PixelClicker clicker, bool ghost, bool colliders)
+    {
         float u = Unit(clicker);
         float bw = BowlHusks * u, half = bw * 0.5f, yB = BowlFloorHusks * u, yT = BowlTopHusks * u, t = WallT * u, wallH = yT - (yB - t);
         PixelFactoryKit kit = new PixelFactoryKit(clicker, ghost);

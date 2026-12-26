@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><GenerateDependencyFile>false</GenerateDependencyFile><StartupObject>Runner</StartupObject>
+    <DefineConstants>UNITY_2021_3;UNITY_2021_3_OR_NEWER;ENABLE_LEGACY_INPUT_MANAGER;DEVELOPMENT_BUILD</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Unity)*.dll" Private="false"/>
+    <Reference Include="$(MSBuildThisFileDirectory)../.cache/FakeUnity/bin/FakeUnity.dll"/>
+    <Compile Include="../../../compile-check/Stubs.cs"/>
+    <Compile Include="../../../../Assets/Scripts/**/*.cs" Exclude="../../../../Assets/Scripts/Editor/**"/>
+    <Compile Include="Runner.cs"/>
+  </ItemGroup>
+</Project>

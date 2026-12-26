@@ -140,6 +140,7 @@ public class PixelCraftingCube : MonoBehaviour, IPixelSocketDevice, IPixelHuskFi
         cube.coverPivot = cover.transform;
         cube.pagePivot = pages.transform;
         cube.ApplyBook(0f);
+        PixelDeviceModels.Dress(c, root, "CraftingCube", ghostMode, 0.35f, null, Vector3.one * (u / 0.5f));   // (the Blender model on top of these parts)
 
         if (!ghostMode)
         {

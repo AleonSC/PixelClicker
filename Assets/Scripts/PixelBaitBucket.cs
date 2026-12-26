@@ -343,7 +343,6 @@ public class PixelBaitBucket : MonoBehaviour
 
         root = new GameObject("Bait Bucket");
         root.transform.SetPositionAndRotation(at, Quaternion.LookRotation(fwd.normalized, Vector3.up));
-        root.transform.localScale = Vector3.one * 0.001f;
         Transform r = root.transform;
         Color red = new Color(0.78f, 0.2f, 0.2f), redLight = new Color(0.95f, 0.4f, 0.38f), dark = new Color(0.16f, 0.16f, 0.2f);
         Part("Body", PrimitiveType.Cylinder, r, new Vector3(0f, 0.5f, 0f), new Vector3(1.5f, 0.5f, 1.5f), red);
@@ -354,6 +353,8 @@ public class PixelBaitBucket : MonoBehaviour
         Part("Handle Post L", PrimitiveType.Cube, r, new Vector3(-0.78f, 1.2f, 0f), new Vector3(0.05f, 0.42f, 0.05f), dark);
         Part("Handle Post R", PrimitiveType.Cube, r, new Vector3(0.78f, 1.2f, 0f), new Vector3(0.05f, 0.42f, 0.05f), dark);
         Part("Handle", PrimitiveType.Cube, r, new Vector3(0f, 1.42f, 0f), new Vector3(1.6f, 0.09f, 0.09f), dark);
+        PixelDeviceModels.Dress(clicker, root, "BaitBucket", false, 1f);   // (the Blender model on top of these parts)
+        r.localScale = Vector3.one * 0.001f;   // (it grows into view)
         // The bail is a carrying handle (shared PixelCarryHandles, as on the Storage Crate and Recycler): drag it to move the bucket, scroll / Q / E turns it.
         carry = root.AddComponent<PixelCarryHandles>();
         carry.Init(() => cam);

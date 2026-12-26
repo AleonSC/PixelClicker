@@ -103,5 +103,6 @@ public class PixelSprinklerDevice : PixelPlacedDevice
         {
             GameObject nozzle = Part(PrimitiveType.Sphere, "Nozzle " + i, spinner, new Vector3((i == 0 ? 1f : -1f) * d.bodyDiameter * 0.75f, 0f, 0f), Vector3.one * d.bodyDiameter * 0.2f, metal);
         }
+        PixelDeviceModels.Dress(clicker, root, "Sprinkler", isPreview, previewOpacity, null, new Vector3(d.bodyDiameter / 0.5f, d.bodyHeight / 0.7f, d.bodyDiameter / 0.5f));
     }
 }

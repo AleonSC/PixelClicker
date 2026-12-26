@@ -145,6 +145,7 @@ public class PixelVacuumCleaner : MonoBehaviour
         GameObject r = k.Cyl("Drive Ring", transform, new Vector3(0f, 0.015f * u, 0f), 1.15f * u, 0.012f * u, new Color(teal.r, teal.g, teal.b, 0.5f), default, 0f, 0.9f);
         ring = r.transform;
         ring.gameObject.SetActive(false);
+        PixelDeviceModels.Dress(clicker, gameObject, "VacuumCleaner", ghost, 0.35f, null, Vector3.one * (u / 1.1f));   // (the Blender model on top of these parts)
 
         if (ghost) return;
         // The nozzle lives in the world (not under the body): it swings out towards the mouse.
@@ -152,6 +153,7 @@ public class PixelVacuumCleaner : MonoBehaviour
         nozzle = n.transform;
         k.Cyl("Wand", nozzle, new Vector3(0f, 0f, 0.15f * u), 0.07f * u, 0.5f * u, chrome, new Vector3(90f, 0f, 0f), 0.85f, 0.8f);
         k.Cyl("Tip", nozzle, new Vector3(0f, 0f, 0.42f * u), 0.1f * u, 0.06f * u, dark, new Vector3(90f, 0f, 0f), 0.3f, 0.4f);
+        PixelDeviceModels.Dress(clicker, n, "VacuumNozzle", false, 1f, null, Vector3.one * (u / 1.1f));
 
         GameObject hose = new GameObject("Vacuum Hose");
         hose.transform.SetParent(transform, false);

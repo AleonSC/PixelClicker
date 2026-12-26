@@ -160,6 +160,7 @@ public class PixelFanDevice : PixelPlacedDevice
         }
         k.Cyl("Badge", h, new Vector3(0f, 0f, front + 0.005f), D * 0.075f, 0.02f, chrome, new Vector3(90f, 0f, 0f), 0.95f, 0.85f);
         k.Prim(PrimitiveType.Cylinder, "Badge Glow", h, new Vector3(0f, 0f, front + 0.018f), new Vector3(D * 0.1f, 0.006f, D * 0.1f), badge, new Vector3(90f, 0f, 0f), 0f, 0.8f, false, badge);
+        PixelDeviceModels.Dress(clicker, root, "Fan", isPreview, previewOpacity, d.color, new Vector3(d.bodyDiameter / 0.9f, d.bodyHeight / 0.9f, d.bodyDiameter / 0.9f));
     }
 
     /// <summary>A flat pie slice opening along +Z, lying on the XZ plane (faces up).</summary>

@@ -131,6 +131,7 @@ public static class PixelConveyorJoint
         kit.Cyl("Turntable", joint.transform, hubLocal + up * (h + 0.006f * unit), radius * 0.98f, 0.012f * unit, new Color(0.2f, 0.21f, 0.24f, 1f), default, 0.2f, 0.35f);
         kit.Cyl("Turntable Ring", joint.transform, hubLocal + up * (h + 0.01f * unit), radius * 0.62f, 0.012f * unit, frame, default, 0.5f, 0.5f);
         kit.Cyl("Turntable Hub", joint.transform, hubLocal + up * (h + 0.02f * unit), radius * 0.16f, 0.03f * unit, steel, default, 0.85f, 0.7f);
+        PixelDeviceModels.Dress(clicker, joint, "ConveyorJoint", false, 1f, null, Vector3.one * (unit / 0.5f));   // (the Blender model on top of these parts; the slab stays as it is: every corner has its own)
     }
 
     private static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude > 1e-8f ? v.normalized : Vector3.forward; }

@@ -83,7 +83,7 @@ namespace UnityEngine.UI
         public virtual Material material { get; set; }
         public virtual Material materialForRendering => null;
         public virtual Texture mainTexture => null;
-        public RectTransform rectTransform => null;
+        public RectTransform rectTransform => (RectTransform)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(RectTransform));   // (a real object: tools/device-models/preview runs the building code)
         public Canvas canvas => null;
         public CanvasRenderer canvasRenderer => null;
         public virtual void SetAllDirty() { }
